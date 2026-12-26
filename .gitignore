@@ -3,10 +3,8 @@
 /build/
 *.o
 
-# Simulation runs, analysis tables and plots
+# Raw simulation runs and incomplete outputs
 /results/
-/analysis/
-/figures/
 .pending-*/
 
 # Python environments and caches

@@ -1,8 +1,16 @@
-# So sánh Dijkstra, ECMP và WCMP trên ns-3.45
+# Đánh giá khả năng cân bằng tải của ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
 
-Dự án so sánh định tuyến đơn đường (Dijkstra), chia đều theo luồng (ECMP) và chia theo dung lượng đường đi (WCMP) trong mạng IP có dây. Mỗi lệnh S1–S4 chạy toàn bộ một kịch bản. Chương trình C++ chạy lần lượt từng cấu hình rồi gọi Python để kiểm tra và tổng hợp. Xem [thiết kế thí nghiệm và tiến độ kiểm chứng](PROJECT_CONTEXT.md) để phân biệt số liệu đã đo với giá trị kỳ vọng.
+> Trong mạng IP có dây với các đường đi cùng chi phí nhưng khác dung lượng, ECMP và WCMP khác nhau thế nào về khả năng cân bằng tải, hiệu năng truyền tải và cách phân phối lại lưu lượng khi một liên kết gặp sự cố?
 
-## 1. Chuẩn bị
+Dự án so sánh hai cách gán luồng trên cùng tập đường ngắn nhất. ECMP chia đều miền băm, còn WCMP chia theo dung lượng từng đường. Dijkstra đơn đường làm đối chứng. Mục tiêu cân bằng tải là để tỷ số giữa tải được phân và dung lượng xấp xỉ nhau trên các đường.
+
+**Bộ dữ liệu để viết báo cáo tiếng Việt và làm slide đã đủ 28/28 cấu hình, 1.148 lượt.** Có thể mở trực tiếp trên GitHub mà không cần cài ns-3 hoặc Python.
+
+1. Đọc [đề cương](REPORT_OUTLINE.md), [hướng dẫn viết bằng tiếng Việt](REPORT_PROMPT.md) và [thiết kế thực nghiệm](PROJECT_CONTEXT.md).
+2. Kiểm tra [độ phủ](analysis/main/coverage.csv), xem [so sánh ba phương pháp](analysis/main/compare.csv) rồi tra [7 bảng CSV](analysis/main/) theo [mục 3](#3-xem-kết-quả).
+3. Chọn hình trong [45 biểu đồ PNG](figures/main/flows-120/). Khi viết phần trọng tâm S3, xem thêm bảng tỷ trọng lý tưởng và thực đo ở mục 3. Ba hình minh họa lý thuyết ở mục 3.5 của đề cương do người viết chuẩn bị riêng.
+
+## 1. Chuẩn bị khi muốn tái lập thí nghiệm
 
 ### Lần đầu trên máy mới
 
@@ -33,11 +41,11 @@ make
 
 Nếu ns-3 nằm ở vị trí khác, dùng `make NS3_BUILD=/duong/dan/ns-3-dev/build`. Thư mục này phải chứa cả `include/` và `lib/`. Với máy mới, nên thử mạng 8 nút, 3 đường bằng Dijkstra ở [mục 6](#6-kiểm-tra-riêng-khi-cần-chẩn-đoán) trước khi chạy cả S1.
 
-Git bỏ qua `simulation`, `results/`, `analysis/` và `figures/`. Sao lưu riêng dữ liệu cần giữ. Khi lưu kết quả, ghi kèm mã commit từ `git rev-parse HEAD` và các tham số đã dùng để có thể tái lập thí nghiệm.
+Git bỏ qua `simulation` và `results/`. Các tệp gốc như `mapping.csv`, `timeseries.csv` và `flows.xml` được lưu riêng trên máy chạy mô phỏng. Xem mục 11 của [tài liệu dự án](PROJECT_CONTEXT.md) để biết phạm vi đã đối chiếu. S1 bắt đầu trước khi tạo kho Git. Khi chạy đợt mới, lưu mã commit từ `git rev-parse HEAD` và các tham số cùng dữ liệu gốc.
 
 ## 2. Chạy một lệnh cho mỗi kịch bản
 
-Bắt đầu với S1. Chạy các lệnh riêng trong Terminal, không cần gõ từng thuật toán hay từng seed.
+Mỗi lệnh chạy một kịch bản rồi gọi Python để kiểm tra và tổng hợp. Khi thực hiện thí nghiệm từ đầu, bắt đầu với S1 và chạy từng lệnh riêng trong Terminal.
 
 ```bash
 ./simulation --scenario=S1
@@ -49,9 +57,9 @@ Bắt đầu với S1. Chạy các lệnh riêng trong Terminal, không cần g�
 | Kịch bản | Điều kiện tự động thay đổi | Cấu hình | Lượt dự kiến |
 |---|---|---:|---:|
 | S1 | Tải 5–70 Mbps, bước 5 Mbps trên 3 đường 10/20/30 Mbps | 14 | 574 |
-| S2 | 2, 3, 4 và 5 đường, cùng tải 45 Mbps, tổng dung lượng 60 Mbps | 4 | 164 |
-| S3 | H0–H4 và phép thử riêng H2-delay, tải 45 Mbps | 6 | 246 |
-| S4 | Tải 8, 15, 30 và 45 Mbps, lỗi lúc 50 s, thông báo lúc 50,1 s | 4 | 164 |
+| S2 | Thay đổi số đường (2–5) và dung lượng từng nhánh, giữ tải 45 Mbps và tổng dung lượng 60 Mbps | 4 | 164 |
+| **S3** | **Trọng tâm** · Chênh lệch dung lượng H0–H4 ở tải 45 Mbps và phép thử riêng H2-delay | 6 | 246 |
+| S4 | Phân phối lại tải ở 8, 15, 30 và 45 Mbps. Lỗi lúc 50 s, thông báo lúc 50,1 s | 4 | 164 |
 | **Tổng** | | **28** | **1.148** |
 
 Mỗi cấu hình có 120 luồng UDP. Chương trình dựng lại mạng cho từng lượt. Dijkstra tất định chạy một lần. ECMP và WCMP chạy 20 cặp, cùng seed trong mỗi cặp, lần lượt từ 1 đến 20. Mỗi lượt mô phỏng 100 giây mạng. Thời gian thực tùy máy.
@@ -60,7 +68,27 @@ Khi bắt đầu S1, dự kiến thấy `[1/574] S1 P3-5Mbps-Dijkstra-1`, sau đ
 
 ## 3. Xem kết quả
 
-Thay S1 bằng S2, S3 hoặc S4 để xem kịch bản tương ứng.
+Sau khi clone, có thể đọc ngay các bảng đã lưu bằng Bash. Nếu đặt dự án ở nơi khác, thay đường dẫn ở dòng đầu.
+
+```bash
+cd "$HOME/Documents/data comm"
+cat analysis/main/coverage.csv
+grep '^S3,H2,' analysis/main/compare.csv
+```
+
+Bảng đầu có 28 dòng dữ liệu. Lệnh cuối chọn riêng H2 và loại H2-delay. Ở H2, thông lượng IP trung bình của ECMP và WCMP lần lượt là 40,54 và 46,09 Mbps. Tải 45 Mbps đặt ở lớp ứng dụng, còn thông lượng IP tính cả tiêu đề IP/UDP.
+
+| Bảng bàn giao | Dùng để tra |
+|---|---|
+| [coverage.csv](analysis/main/coverage.csv) | Số lượt, ghép cặp và độ phủ |
+| [compare.csv](analysis/main/compare.csv) | Mỗi dòng là một cấu hình và chỉ số của ba phương pháp |
+| [runs.csv](analysis/main/runs.csv) | Số gói mất, hiệu năng và trạng thái phục hồi của từng lượt |
+| [metrics.csv](analysis/main/metrics.csv) | Trung bình, số mẫu hợp lệ, nửa độ rộng khoảng tin cậy 95% và số lượt theo trạng thái |
+| [distribution.csv](analysis/main/distribution.csv) | PTD từng đường và từng pha |
+| [phase_metrics.csv](analysis/main/phase_metrics.csv) | PDR, JFI, MLU theo pha |
+| [timeline.csv](analysis/main/timeline.csv) | Thông lượng IP trung bình từng khoảng 100 ms ở S4 |
+
+**Nếu vừa tự chạy mô phỏng**, xem kết quả mới trong `results/main/<kịch bản>/comparison/`. Các bảng ở đó có cùng tên, riêng `timeline.csv` chỉ có ở S4. Thư mục cha chứa `plan.csv` và dữ liệu gốc trong `runs/`, ví dụ `runs/P3-5Mbps-Dijkstra-1/` ở S1. Thay S1 bằng kịch bản vừa chạy trong ba lệnh sau.
 
 ```bash
 cat results/main/S1/comparison/coverage.csv
@@ -70,23 +98,29 @@ grep ',throughput_mbps,' results/main/S1/comparison/compare.csv
 
 Lệnh đầu kiểm tra số lượt. Mỗi cấu hình cần có Dijkstra = 1, ECMP = 20, WCMP = 20, `paired=True` và `complete=True`. Lệnh thứ hai xem các dòng đầu của bảng so sánh. Lệnh thứ ba lọc riêng thông lượng theo các mức tải. Gửi phần cuối log, bảng độ phủ và 12 dòng đầu của bảng so sánh để đối chiếu. Nếu xảy ra lỗi, gửi dòng tiến độ gần nhất và thông báo lỗi.
 
-| Tệp trong `results/main/S1/` | Nội dung |
-|---|---|
-| `plan.csv` | Kế hoạch, khóa và thư mục của từng lượt |
-| `runs/P3-5Mbps-Dijkstra-1/` | Ví dụ một lượt có summary.csv, mapping.csv, paths.csv, links.csv, phases.csv, timeseries.csv, events.csv và flows.xml |
-| `comparison/compare.csv` | Mỗi dòng là một cấu hình và chỉ số, ba cột cuối là Dijkstra, ECMP, WCMP |
-| `comparison/coverage.csv` | Số lượt, ghép cặp và độ phủ |
-| `comparison/runs.csv` | Dữ liệu từng lượt |
-| `comparison/metrics.csv` | Trung bình, số mẫu hợp lệ, nửa độ rộng khoảng tin cậy 95% và số lượt theo trạng thái phục hồi |
-| `comparison/distribution.csv` | PTD từng đường và từng pha |
-| `comparison/phase_metrics.csv` | PDR, JFI, MLU theo pha |
-
 Đọc cột thuật toán ở cùng một dòng để so sánh. Với các chỉ số hiệu năng, Dijkstra có một giá trị đo, ECMP và WCMP dùng trung bình các lượt hợp lệ. Trong bảng chi tiết, đọc trung bình cộng trừ `_ci95`. Khoảng tin cậy để N/A khi chỉ có một mẫu hoặc thuật toán tất định.
 
 - `throughput_mbps` là thông lượng IP nhận được, tính cả header IP/UDP. `delay_ms` và `jitter_ms` đo trễ và biến thiên trễ bằng ms. `pdr_pct` là phần trăm gói đến đích.
 - `ptd_all_P1_pct` là tỷ trọng byte IP phân cho P1 tại nguồn trước khi mất gói. Tổng tỷ trọng các đường cùng pha xấp xỉ 100%. `jfi` gần 1 cho thấy tải chuẩn hóa theo dung lượng cân bằng. `mlu_pct` là phần trăm thời gian bận của chiều liên kết bận nhất.
-- Ở S3-H0, Python kiểm tra ánh xạ từng luồng ECMP và WCMP trùng nhau khi cùng seed. Ở H2, tỷ lệ kỳ vọng dài hạn lần lượt là 1:1:1 và 1:2:3. Tách H2-delay khi đánh giá ảnh hưởng của băng thông.
-- S4 có thêm `comparison/timeline.csv`. So sánh PTD trước lỗi và sau thông báo. Từ 50,1 s, P1 phải nhận 0 byte mới tại nguồn. `recovery_ms` chỉ lấy trung bình những lượt có trạng thái `recovered`. Đọc kèm số lượt `recovered`, `timeout`, `uninterrupted` và `no_baseline`. Không gán timeout bằng 0. Quy tắc đo chi tiết nằm ở mục 6 của [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+
+### Đọc kết quả theo câu hỏi nghiên cứu
+
+| Kịch bản | Cách đọc |
+|---|---|
+| S1 | Tìm mức tải đầu tiên quan sát thấy mất gói và thông lượng IP cao nhất đo được. Đối chiếu MLU với PDR, độ trễ và jitter. |
+| S2 | Đọc JFI, PTD và MLU cùng bảng dung lượng từng nhánh ở mục 7 của [tài liệu dự án](PROJECT_CONTEXT.md). Số đường và dung lượng từng nhánh thay đổi đồng thời. |
+| S3 | Kiểm tra ánh xạ ECMP và WCMP ở H0 với cùng seed. So sánh H1–H4. Phân tích H2-delay riêng với H2. |
+| S4 | Đọc PTD trong `distribution.csv`, JFI, MLU và PDR trong `phase_metrics.csv` theo ba pha. Dùng `timeline.csv` để xem thông lượng quanh sự cố. |
+
+**Biểu đồ trọng tâm S3-H2.** Với ba nhánh 10/20/30 Mbps, tỷ trọng dung lượng lý tưởng lần lượt là 16,67%, 33,33% và 50,00%. Để so sánh với PTD đo được, lấy `share_pct` trong `distribution.csv` theo `scenario=S3`, `config_id=H2`, `phase=all` và `flows=120`, rồi đối chiếu theo `path_id` và `algorithm`. Biểu đồ PTD mặc định chỉ có các phương pháp đã mô phỏng. Khi trình bày báo cáo, thêm cột lý tưởng cạnh hai cột ECMP và WCMP hoặc dùng bảng dưới đây. Các giá trị thực đo là trung bình 20 lượt mỗi phương pháp, làm tròn đến hai chữ số thập phân.
+
+| Đường | Tỷ trọng dung lượng lý tưởng | PTD của ECMP | PTD của WCMP |
+|---|---:|---:|---:|
+| P1 | 16,67% | 33,92% | 16,96% |
+| P2 | 33,33% | 33,04% | 33,21% |
+| P3 | 50,00% | 33,04% | 49,83% |
+
+**Ba pha S4.** Trước lỗi (`pre`), cả ba đường hoạt động. Trong 100 ms chờ thông báo (`gap`), nguồn vẫn dùng ánh xạ cũ. Từ 50,1 s (`post`), nguồn phải ngừng phân byte mới cho P1. Biểu đồ PTD mặc định thể hiện `pre` và `post`. Đọc thêm `gap` từ bảng. Chỉ các lượt `recovered` được tính vào RT trung bình. Báo cáo riêng số lượt `timeout`, `uninterrupted` và `no_baseline`. Xem quy ước ở mục 6 của [tài liệu dự án](PROJECT_CONTEXT.md).
 
 ## 4. Tiếp tục hoặc chạy lại
 
@@ -106,18 +140,27 @@ Nếu đã có bảng so sánh hoặc đã thay đổi mã mô phỏng, dùng th
 
 ## 5. Vẽ biểu đồ khi cần
 
-Có thể vẽ ngay sau một kịch bản. Thư mục đầu ra phải mới.
+Chạy từng lệnh từ thư mục dự án sau khi đã cài các thư viện ở mục 1. Mỗi thư mục đầu ra phải mới. Giữ nguyên `analysis/main/` và `figures/main/` vì hai thư mục này đã chứa bộ bàn giao. Để vẽ lại từ bảng trên GitHub, chỉ cần Python.
 
 ```bash
-python3 scripts/plot_results.py --input results/main/S1/comparison --output figures/S1
-ls figures/S1/flows-120
+cd "$HOME/Documents/data comm"
+source ~/ns3-env/bin/activate
+python3 scripts/plot_results.py --input analysis/main --output results/plots
+ls results/plots/flows-120
 ```
 
-Sau khi chạy cả bốn kịch bản, có thể tổng hợp chung để đối chiếu đủ 28 cấu hình và vẽ toàn bộ biểu đồ. Hai lệnh này chỉ dùng dữ liệu đã lưu.
+Dự kiến có 45 PNG. Nếu đã tự chạy riêng S1, có thể vẽ từ bảng của kịch bản đó.
 
 ```bash
-python3 scripts/analyze_results.py --input results/main --output analysis/main
-python3 scripts/plot_results.py --input analysis/main --output figures/main
+python3 scripts/plot_results.py --input results/main/S1/comparison --output results/plots-S1
+ls results/plots-S1/flows-120
+```
+
+Sau khi chạy cả bốn kịch bản, có thể tổng hợp chung để đối chiếu đủ 28 cấu hình và vẽ các biểu đồ mặc định. Hai lệnh sau yêu cầu dữ liệu gốc trong `results/main/` trên máy chạy mô phỏng. Kiểm tra `results/analysis-new/coverage.csv` trước khi vẽ.
+
+```bash
+python3 scripts/analyze_results.py --input results/main --output results/analysis-new
+python3 scripts/plot_results.py --input results/analysis-new --output results/plots-new
 ```
 
 ## 6. Kiểm tra riêng khi cần chẩn đoán

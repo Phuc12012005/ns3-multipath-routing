@@ -1,14 +1,20 @@
-# PROJECT_CONTEXT — Đánh giá định tuyến đa đường theo trọng số (WCMP) trong mạng IP có dây bằng mô phỏng ns-3
+# PROJECT_CONTEXT — Đánh giá khả năng cân bằng tải của ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
 
 ## 1. Mục tiêu và trạng thái
 
 Theo [AGENTS.md](AGENTS.md), trợ lý cập nhật tài liệu này ngay sau mỗi việc hoàn thành. Với công việc lập trình, trợ lý viết mã và hướng dẫn bằng tiếng Việt, người dùng tự biên dịch, chạy thử và gửi đầu ra để trợ lý kiểm tra. Đã cập nhật quy trình này trong AGENTS.md theo yêu cầu người dùng.
 
-**Tên đề tài đã chốt**: Đánh giá định tuyến đa đường theo trọng số (WCMP) trong mạng IP có dây bằng mô phỏng ns-3
+**Tên đề tài đã chốt**: Đánh giá khả năng cân bằng tải của ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
 
 ### Mục tiêu
 
-Xây dựng môi trường mô phỏng trên Linux để triển khai, so sánh và đánh giá thuật toán định tuyến đa đường (Multipath Routing). Ba mục tiêu chính: hiệu năng truyền tải, cân bằng tải và khả năng phục hồi sau sự cố.
+**Câu hỏi nghiên cứu**
+
+> Trong mạng IP có dây với các đường đi cùng chi phí nhưng khác dung lượng, ECMP và WCMP khác nhau thế nào về khả năng cân bằng tải, hiệu năng truyền tải và cách phân phối lại lưu lượng khi một liên kết gặp sự cố?
+
+1. Đánh giá mức phân tải tương xứng với dung lượng từng đường.
+2. Xác định tác động của phân phối tải lên hiệu năng đầu cuối.
+3. So sánh cách phân phối lại tải và khả năng phục hồi lưu lượng khi một liên kết gặp sự cố.
 
 - Ngôn ngữ mô phỏng: C++; phân tích dữ liệu: Python.
 - Mô hình đã duyệt là mạng IP có dây với liên kết point-to-point.
@@ -21,8 +27,8 @@ Xây dựng môi trường mô phỏng trên Linux để triển khai, so sánh 
 - Đã chốt hướng A. Nhóm so sánh các thuật toán chọn đường và phân phối tải có sẵn theo hiệu năng truyền tải, cân bằng tải và khả năng phục hồi lưu lượng sau lỗi. Mô phỏng OSPF/BGP và đo thời gian hội tụ giao thức nằm ngoài phạm vi hiện tại. Đề tài không yêu cầu sáng tạo hay cải tiến thuật toán.
 - Đã duyệt kế hoạch, gồm công cụ, cấu hình ban đầu, ECMP theo luồng, 8 tiêu chí, 4 kịch bản và lộ trình.
 - Đã duyệt quy ước xác định thời điểm phục hồi ở mục 6.
-- Đã chốt WCMP theo luồng làm Proposed Algorithm, đối chiếu với Dijkstra đơn đường và ECMP theo luồng. Áp dụng 4 kịch bản cập nhật ở mục 7, 120 flow, cost 1/link và thông báo lỗi sau 100 ms ở S4.
-- Người dùng đã chốt chạy mỗi kịch bản bằng một lệnh C++ để tự so sánh cả ba thuật toán. Đã viết phần điều phối S1–S4. Khi rà soát để đưa lên GitHub, thấy tiến trình `./simulation --scenario=S1` đang chạy và đã có dữ liệu từng lượt. Chưa xác nhận phiên bản tệp thực thi hoặc kết quả tổng hợp. Các kết quả FlowMonitor ở 5 và 15 Mbps thuộc bản cũ (mục 11). Đã kiểm tra ns-3.45, Python 3.10.12, NumPy 2.2.5, Pandas 2.2.3 và Matplotlib 3.10.9 trước khi sửa mã.
+- So sánh ECMP và WCMP theo luồng, dùng Dijkstra đơn đường làm đối chứng. Chỉ xét S1–S4 với 120 luồng UDP cùng tốc độ, chi phí 1 mỗi liên kết và độ trễ thông báo lỗi 100 ms ở S4. Giữ nguyên 28 cấu hình, 8 chỉ số và cách tổng hợp hiện có.
+- Mỗi kịch bản dùng một lệnh C++ để so sánh ba phương pháp. S1–S4 đã đủ 28/28 cấu hình, 1.148 lượt. Xem [độ phủ](analysis/main/coverage.csv) và kết quả đối chiếu ở mục 11. Không dùng kết quả kiểm thử cũ ở 5 và 15 Mbps để viết phần kết quả.
 
 ## 2. Công cụ
 
@@ -81,13 +87,15 @@ source ~/ns3-env/bin/activate
 python3 -m pip install -r requirements.txt
 ```
 
-## 3. Thuật toán đối chứng và thuật toán đề xuất
+## 3. Hai phương pháp cân bằng tải và đối chứng đơn đường
 
 | Thuật toán | Vai trò |
 |---|---|
 | Dijkstra single-path | Chọn một đường ngắn nhất; đối chứng đơn đường |
 | ECMP | Phân phối các flow qua các đường có chi phí bằng nhau |
-| WCMP theo luồng (Proposed Algorithm) | Phân phối luồng theo trọng số dung lượng đường đi. Ở S3-H2, tỷ lệ mục tiêu là 1:2:3. |
+| WCMP theo luồng | Phân phối luồng theo trọng số dung lượng đường đi. Ở S3-H2, tỷ lệ mục tiêu là 1:2:3. |
+
+**Định nghĩa cân bằng tải.** Với tốc độ lưu lượng được phân vào nhánh $i$ là $L_i$ và dung lượng nút thắt là $C_i$, tải cân bằng khi các tỷ số $L_i/C_i$ xấp xỉ nhau. Trọng số không tự thay đổi theo mức nghẽn. Hai phương pháp chia lại miền băm khi nguồn cập nhật tập đường khả dụng.
 
 ### Quy tắc chọn đường đã chốt
 
@@ -132,9 +140,11 @@ Mỗi nhánh là một chuỗi 3 liên kết riêng từ S đến D; các dấu 
 | Số flow | 120, phân biệt bằng port |
 | Số lần chạy | 20 run độc lập nếu có yếu tố ngẫu nhiên |
 
-Có thể chạy bổ sung 12 flow để kiểm tra độ nhạy với số flow. Dùng nhiều luồng để ECMP theo luồng có thể khai thác nhiều đường. Tổng tải được chia đều cho 120 flow, trừ khi kịch bản quy định khác. Cần cố định địa chỉ đích logic và cách tạo flow giữa các thuật toán. Băng thông danh định là tốc độ link, không phải goodput ứng dụng; header làm giảm tải payload tối đa. Thời gian cuối dành cho gói đang truyền; kiểm tra hàng đợi đã thoát hết hoặc ghi nhận gói chưa hoàn tất.
+Tổng tải được chia đều cho 120 luồng UDP trong cả bốn kịch bản. Giữ nguyên địa chỉ đích logic và cách tạo luồng giữa các phương pháp. Tiêu đề giao thức làm giảm tải ứng dụng tối đa so với tốc độ danh định của liên kết. Hai giây cuối dành cho các gói đang truyền.
 
-## 6. Bộ 8 tiêu chí đánh giá chính
+## 6. Bộ 8 tiêu chí đánh giá
+
+Ưu tiên JFI, PTD và MLU để đánh giá cân bằng tải. Đối chiếu với Throughput, Delay, PDR và Jitter để xác định tác động đến đầu cuối. RT bổ sung cho phân tích tái phân phối ở S4.
 
 | Metric | Ý nghĩa | Đơn vị | Công cụ |
 |---|---|---|---|
@@ -157,9 +167,9 @@ Với tập flow dữ liệu mục tiêu F, khoảng đo chung T (giây):
 - Delay = 1000 × sum(delaySum_seconds) / sum(rxPackets), ms.
 - PDR = 100 × sum(rxPackets) / sum(txPackets), %.
 - Jitter = 1000 × sum(jitterSum_seconds) / sum(max(rxPackets_i − 1, 0)), ms.
-- JFI = (sum(x_i))² / (n × sum(x_i²)); x_i là tải trên path i khi các đường có cùng dung lượng, hoặc tải/dung lượng bottleneck của path khi dung lượng khác nhau. Tính trên tất cả đường khả dụng, kể cả đường không dùng. Không xác định nếu tất cả tải bằng 0.
+- JFI = (sum(x_i))² / (n × sum(x_i²)), với x_i = B_i/C_i trên cùng khoảng đo. Tính cả đường khả dụng không nhận tải. Ở S4, pha sau thông báo chỉ xét P2 và P3. Không xác định khi mọi tải bằng 0.
 - PTD_i = 100 × B_i / sum(B_j); B_i là byte dữ liệu được phân vào path i, đếm một lần tại điểm chọn đường. Không cộng byte trên mọi hop vì sẽ đếm trùng.
-- U_l = 100 × R_l / C_l; MLU = max(U_l). R_l là tốc độ byte truyền quy đổi sang bit/s trên link l, C_l là dung lượng bit/s. Định nghĩa lớp đo và chiều truyền nhất quán. So sánh MLU cùng mức tải phục vụ.
+- U_l = 100 × thời gian bận của chiều truyền l trong cửa sổ đo / độ dài cửa sổ. MLU = max(U_l). Đọc MLU cùng PDR và thông lượng. Tải phân vào đường có thể vượt dung lượng, còn MLU tối đa là 100%.
 - RT = 1000 × (t_restored − t_failure), tính bằng ms khi hai mốc thời gian tính bằng giây.
 
 ### Quy tắc xác định thời điểm phục hồi (đã duyệt)
@@ -190,14 +200,14 @@ Lọc flow ứng dụng mục tiêu bằng classifier 5-tuple; không cộng nh�
 
 ## 7. Bốn kịch bản thực nghiệm đã chốt
 
-Mỗi cấu hình chạy cả Dijkstra, ECMP và WCMP. Các dãy dung lượng dưới đây tính bằng Mbps theo thứ tự P1, P2, … và áp dụng cho cả 3 link trên từng nhánh. Mặc định mỗi link có delay 5 ms và cost 1, kể cả khi dung lượng khác nhau. Tải là tổng tốc độ payload UDP. Các giá trị kỳ vọng dưới đây giả định chia tải đúng tỷ lệ, bỏ qua overhead và sai lệch hash. Đã chạy thử một số cấu hình theo mục 11, chưa đo đủ toàn bộ ma trận.
+Mỗi cấu hình chạy cả Dijkstra, ECMP và WCMP. Các dãy dung lượng dưới đây tính bằng Mbps theo thứ tự P1, P2, … và áp dụng cho cả 3 link trên từng nhánh. Mặc định mỗi link có delay 5 ms và cost 1, kể cả khi dung lượng khác nhau. Tải là tổng tốc độ payload UDP. Các giá trị kỳ vọng dưới đây giả định chia tải đúng tỷ lệ, bỏ qua overhead và sai lệch hash. Đã có số đo cho toàn bộ ma trận ở mục 11.
 
 ### S1 — Traffic Load Variation
 
 - Đánh giá khả năng chịu tải với 3 path 10/20/30 Mbps. Tăng tải từ 5 đến 70 Mbps, bước 5 Mbps (14 mức).
-- Theo dõi Throughput, Delay, PDR, Jitter và MLU. Với phân phối lý tưởng, P1 đạt dung lượng danh định khi tổng tải ECMP đạt 30 Mbps. Với WCMP, cả ba nhánh cùng đạt giới hạn ở 60 Mbps.
+- Theo dõi Throughput, Delay, PDR, Jitter và MLU. Tìm mức tải đầu tiên quan sát thấy mất gói, các dấu hiệu nghẽn và thông lượng IP cao nhất đo được. Với phân phối lý tưởng, P1 đạt dung lượng danh định khi tổng tải ECMP đạt 30 Mbps. Với WCMP, cả ba nhánh cùng đạt giới hạn ở 60 Mbps.
 
-### S2 — Number of Paths Variation
+### S2 — Path Configuration Variation
 
 Giữ tải 45 Mbps, tổng dung lượng 60 Mbps và tỷ lệ lớn nhất/nhỏ nhất bằng 3. Với k nhánh độc lập, dùng 2 + 2k node.
 
@@ -208,11 +218,11 @@ Giữ tải 45 Mbps, tổng dung lượng 60 Mbps và tỷ lệ lớn nhất/nh�
 | 4 | 10 | 7,5/12,5/17,5/22,5 |
 | 5 | 12 | 6/9/12/15/18 |
 
-So sánh Throughput, JFI, PTD, MLU và PDR. Phân bố dung lượng thay đổi cùng số path nên cần nêu giới hạn này khi diễn giải ảnh hưởng của số đường.
+So sánh JFI, PTD và MLU cùng thông lượng và PDR. Mỗi cấu hình thay đổi cả số đường và dung lượng từng nhánh. Không quy toàn bộ khác biệt cho riêng số đường.
 
 ### S3 — Bandwidth Heterogeneity Variation
 
-Giữ 3 path, tổng dung lượng 60 Mbps và tải 45 Mbps. Tăng dần mức chênh lệch dung lượng để đánh giá JFI, PTD, MLU, Throughput và PDR.
+**Thí nghiệm trọng tâm.** Giữ 3 đường, tổng dung lượng 60 Mbps và tải 45 Mbps. So sánh PTD thực đo với tỷ trọng dung lượng lý tưởng $100C_i/\sum_j C_j$ (%). Đọc JFI chuẩn hóa và MLU cùng thông lượng và PDR để đánh giá tác động lên hiệu năng đầu cuối.
 
 | Cấu hình | P1 | P2 | P3 | Max/Min |
 |---|---:|---:|---:|---:|
@@ -222,10 +232,11 @@ Giữ 3 path, tổng dung lượng 60 Mbps và tải 45 Mbps. Tăng dần mức 
 | H3 | 5 | 20 | 35 | 7 |
 | H4 | 5 | 10 | 45 | 9 |
 
+- Với H2, mốc lý tưởng trên P1, P2, P3 lần lượt là 16,67%, 33,33% và 50,00%. Đây là các tỷ lệ tính từ dung lượng, tách biệt với PTD thực đo của cả ECMP và WCMP.
 - H0 là đối chứng để kiểm tra ánh xạ ECMP và WCMP trùng nhau. Ở H2, tải kỳ vọng tại S là 15/15/15 Mbps với ECMP và 7,5/15/22,5 Mbps với WCMP. Đo PTD trước khi mất gói và tính JFI trên tải phân vào từng nhánh chia cho dung lượng.
 - Thử nghiệm bổ sung H2-delay dùng delay 5/10/15 ms mỗi link lần lượt trên P1/P2/P3. So với H2 để đánh giá Throughput, Delay và Jitter. Tách kết quả khỏi chuỗi H0–H4.
 
-### S4 — Link Failure
+### S4 — Load Redistribution under Link Failure
 
 Dùng 3 path 10/10/30 Mbps, chạy 100 s. Vô hiệu hóa hai chiều link R1–R2 của P1 tại t = 50 s và giữ lỗi đến cuối run. Mô phỏng thông báo lỗi tới S sau 100 ms (t = 50,1 s) cho cả ba thuật toán. Không cập nhật tuyến sớm. Kiểm tra link lỗi ngừng truyền và S ngừng gán flow cho P1 sau thông báo.
 
@@ -237,21 +248,25 @@ Dùng 3 path 10/10/30 Mbps, chạy 100 s. Vô hiệu hóa hai chiều link R1–
 | 45 | Đánh giá quá tải khi tổng dung lượng còn lại chỉ đạt 40 Mbps |
 
 - Ở tải 30 Mbps, ECMP dự kiến chuyển từ 10/10/10 sang 0/15/15 Mbps, WCMP từ 6/6/18 sang 0/7,5/22,5 Mbps. ECMP có thể timeout nếu thông lượng sau lỗi không đạt 90% mốc trước lỗi.
-- Đo RT từ thời điểm lỗi theo mục 6, Throughput theo thời gian, PDR, MLU và PTD trước/sau lỗi. Báo cáo riêng timeout và trường hợp không gián đoạn. Đối chiếu RT với thông lượng tuyệt đối vì mỗi thuật toán dùng mốc riêng. Độ trễ thông báo cố định không phản ánh tốc độ phát hiện lỗi của giao thức.
+- Đối chiếu PTD, JFI, MLU và PDR ở ba pha trước lỗi (`pre`), chờ thông báo (`gap`) và sau cập nhật (`post`). Đánh giá khả năng phục hồi qua thông lượng theo thời gian và RT theo mục 6. Báo cáo riêng các lượt chưa phục hồi, không gián đoạn và thiếu mốc. Đối chiếu RT với thông lượng tuyệt đối vì mỗi thuật toán dùng mốc riêng. Độ trễ thông báo cố định không phản ánh tốc độ phát hiện lỗi của giao thức.
 
-## 8. Biểu đồ cần xuất
+## 8. Hình minh họa và biểu đồ báo cáo
+
+Ba hình minh họa dự kiến gồm sơ đồ mạng 8 nút, cách chia miền băm của ECMP và WCMP ở H2, và diễn biến ba pha của S4. Ghi rõ các tỷ lệ minh họa là lý thuyết. Bảng sau liệt kê các biểu đồ chính từ dữ liệu thực nghiệm.
 
 | Kịch bản | Trục X | Trục Y | Dạng |
 |---|---|---|---|
 | S1 | Tổng tải | Throughput, Delay, PDR, Jitter, MLU | Đường |
-| S2 | Số path | Throughput, JFI, MLU, PDR | Đường |
+| S2 | Số đường kèm cấu hình dung lượng | Throughput, JFI, MLU, PDR | Đường |
 | S3 | H0–H4 | Throughput, JFI, MLU, PDR | Đường |
 | S2, S3 | Path ID | PTD theo cấu hình | Cột nhóm |
 | S4 | Thời gian mô phỏng | Throughput theo mức tải, đánh dấu lỗi và thông báo | Đường |
 | S4 | Tổng tải | RT, PDR, MLU | Cột nhóm |
-| S4 | Path ID | PTD trước và sau lỗi theo mức tải | Cột nhóm |
+| S4 | Path ID | PTD trước lỗi và sau thông báo theo mức tải | Cột nhóm |
 
-Vẽ riêng từng metric, so sánh ba thuật toán cùng điều kiện. Thêm khoảng tin cậy 95% cho các run độc lập, không tạo khoảng tin cậy giả cho kết quả tất định. Ghi số run timeout và không gián đoạn bên cạnh RT, không thay timeout bằng 0.
+**Bổ sung khi viết báo cáo.** Biểu đồ PTD mặc định của S3 chưa có cột lý tưởng. Với H2, dùng mốc ở mục 7 và hai cột PTD thực đo từ `distribution.csv` (pha `all`, cột `share_pct`). Với S4, đọc thêm pha `gap` từ `distribution.csv` và `phase_metrics.csv` để bổ sung cho hình trước và sau thông báo. Không cần chạy lại mô phỏng.
+
+So sánh ECMP và WCMP cùng điều kiện, dùng Dijkstra đơn đường làm đối chứng. Thêm khoảng tin cậy 95% cho các run độc lập, không tạo khoảng tin cậy giả cho kết quả tất định. Ghi số run timeout và không gián đoạn bên cạnh RT, không thay timeout bằng 0.
 
 ## 9. Quy trình và tổ chức mã nguồn
 
@@ -299,14 +314,16 @@ Mỗi lần chạy tạo một thư mục mới với `summary.csv`, `mapping.cs
 
 ## 11. Tiến độ và kiểm tra
 
+**IntelliSense trong VS Code.** Ảnh người dùng gửi cho thấy hai thông báo cùng liên quan đến `#include "ns3/core-module.h"` ở dòng 3 của `scratch/multipath/experiment.h` (C/C++ 1696). Đã tạo `.vscode/c_cpp_properties.json` cục bộ (Git bỏ qua), dùng `/usr/bin/g++`, C++20, ba macro ns-3 và đường dẫn `${env:HOME}/ns3/ns-3-dev/build/include` theo cấu hình mặc định của Makefile. Đã đọc lại cấu hình và xác nhận cả sáu header module được dùng đều có trên máy. Giữ nguyên chẩn đoán lỗi, mã nguồn và Makefile. Không biên dịch hay chạy mô phỏng. Chờ người dùng mở lại `experiment.h` trong thư mục dự án và kiểm tra bảng Problems sau khi IntelliSense cập nhật.
+
 1. **Đã hoàn thành.** Kiểm tra bản phân phối Linux, phiên bản ns-3, Python và các thư viện cần thiết.
 2. **Đã hoàn thành.** Tạo topology 8 node, 3 path trong scratch; chạy UDP trên một đường với Dijkstra.
 3. **Đã hoàn thành.** Tích hợp FlowMonitor, kiểm tra 4 metric cơ bản và xuất CSV/XML.
 4. **Đã hoàn thành.** ECMP theo luồng.
 5. **Đã triển khai.** WCMP theo luồng, đã kiểm tra H0 và chạy thử H2.
 6. **Đã triển khai.** Path/link tracing, event logging và 4 metric đặc trưng.
-7. **Đã viết C++ chạy theo kịch bản, đã thấy S1 bắt đầu chạy.** Mỗi lệnh `./simulation --scenario=S1` (hoặc S2, S3, S4) lập `plan.csv`, chạy Dijkstra một lần và 20 cặp ECMP/WCMP cùng seed cho mỗi cấu hình. Tổng cộng 28 cấu hình kể cả H2-delay, 1.148 lượt. Sau từng lượt, gọi `Simulator::Destroy()` và chuyển thư mục tạm sang `results/main/<kịch bản>/runs/`. Dùng `--resume` với cùng bản mã và kế hoạch để tiếp tục. Vẫn có thể chỉ định `--algorithm` cho một lượt riêng. Đã đọc mã đối chiếu với ma trận ở mục 7.
-8. **Đã nối bước tổng hợp Python, chưa chạy.** Sau lượt cuối, C++ gọi `python3 scripts/analyze_results.py` với `--scenario`. Python kiểm tra khóa từng lượt với `plan.csv`, độ phủ và số liệu rồi xuất `comparison/compare.csv` có ba cột thuật toán, cùng bảng chi tiết và khoảng tin cậy. Bỏ qua thư mục tạm khi phân tích chung. Đã rà soát cách truyền tham số và cột CSV bằng cách đọc mã. Còn chờ kiểm tra trên kết quả thật, vẽ PNG vẫn là bước riêng.
+7. **Đã có kết quả C++ cho cả bốn kịch bản.** Mỗi lệnh `./simulation --scenario=S1` (hoặc S2, S3, S4) lập `plan.csv`, chạy Dijkstra một lần và 20 cặp ECMP/WCMP cùng seed cho mỗi cấu hình. Tổng cộng 28 cấu hình kể cả H2-delay, 1.148 lượt. Sau từng lượt, gọi `Simulator::Destroy()` và chuyển thư mục tạm sang `results/main/<kịch bản>/runs/`. Dùng `--resume` với cùng bản mã và kế hoạch để tiếp tục. Vẫn có thể chỉ định `--algorithm` cho một lượt riêng. Đã đọc mã đối chiếu với ma trận ở mục 7.
+8. **Đã có bảng từng kịch bản, bảng tổng hợp chung và biểu đồ cho S1–S4.** Sau lượt cuối, C++ gọi `python3 scripts/analyze_results.py` với `--scenario`. Python kiểm tra khóa từng lượt với `plan.csv`, độ phủ và số liệu rồi xuất `comparison/compare.csv` có ba cột thuật toán, cùng bảng chi tiết và khoảng tin cậy. Bỏ qua thư mục tạm khi phân tích chung. Đã rà soát cách truyền tham số và cột CSV bằng cách đọc mã. Đã đối chiếu các bảng dưới đây. Vẽ PNG là bước riêng.
 
 ### Kết quả trong quá trình triển khai
 
@@ -319,22 +336,50 @@ Các số đo dưới đây lấy trước refactor. Đã cập nhật [README.m
 | 5 | Đã triển khai WCMP theo dung lượng. S3-H0 seed 1 có cả mapping và XML trùng từng byte với ECMP, S3-H2 WCMP cho 25/31/64 flow. Chưa đo đủ 20 seed để kết luận về tỷ lệ. |
 | 6 | Đã tích hợp PTD, JFI, MLU, RT, trace, log và CSV. Bản trước refactor chạy 5 Mbps có JFI 1/3, MLU 51,4649%. S4 Dijkstra 8 Mbps RT 200 ms. S4 seed 1 ở 30 Mbps ECMP 400 ms, WCMP 100 ms. Chưa thử timeout. Từ đây người dùng tự chạy, trợ lý hướng dẫn và đọc kết quả. |
 | 7 | Đã viết cấu hình S1–S4, H2-delay, lỗi hai chiều 50 s và thông báo 50,1 s. Trước refactor đã chạy một số cấu hình S3 và S4, chưa chạy S1, S2 hay đủ ma trận. |
-| 8 | Đã viết scripts/analyze_results.py và scripts/plot_results.py. Đối chiếu byte, MLU, JFI, PTD, RT, cặp seed, H0 và xuất bảng độ phủ, khoảng tin cậy Student 95%, biểu đồ S1–S4, H2-delay và vùng quanh sự cố. Chưa chạy Python theo quy trình mới. Cần kiểm tra với CSV bản mới. |
+| 8 | Đã viết scripts/analyze_results.py và scripts/plot_results.py. Đối chiếu byte, MLU, JFI, PTD, RT, cặp seed, H0 và xuất bảng độ phủ, khoảng tin cậy Student 95%, biểu đồ S1–S4, H2-delay và vùng quanh sự cố. Xem phần đối chiếu bộ chính bên dưới. |
 
 
 **Refactor.** Đã tách phần cấu hình, chọn đường, mạng, trace, RT, FlowMonitor và báo cáo thành 7 header, sau đó thêm header thứ 8 để lập kế hoạch chạy theo kịch bản. Các lần chạy trong bảng trên thuộc bản trước refactor.
 
-**Bước hiện tại.** Đã rà soát tĩnh lời gọi ns-3.45, vòng đời mô phỏng và chế độ chạy đơn. Với S1–S4, các tùy chọn riêng của một lượt như `--run=1` đòi hỏi `--algorithm` để tránh khởi động cả kịch bản ngoài ý muốn. Khi rà soát thư mục, đã thấy `simulation`, `results/main/S1/plan.csv` và thư mục các lượt đã lưu. Chờ S1 kết thúc rồi đối chiếu phần cuối log, toàn bộ `coverage.csv` và 12 dòng đầu của `compare.csv`. Không mở thêm tiến trình ghi cùng thư mục.
+**Chế độ chạy.** Đã rà soát tĩnh lời gọi ns-3.45, vòng đời mô phỏng và chế độ chạy đơn. Với S1–S4, các tùy chọn riêng của một lượt như `--run=1` đòi hỏi `--algorithm` để tránh khởi động cả kịch bản ngoài ý muốn. Không mở thêm tiến trình ghi cùng thư mục.
 
-**GitHub.** Đã tạo kho riêng tư [Phuc12012005/ns3-multipath-routing](https://github.com/Phuc12012005/ns3-multipath-routing), nối `origin` với kho cục bộ trên nhánh `main`. Đã dùng `git check-ignore` xác nhận `.gitignore` loại `simulation`, `results/`, `analysis/`, `figures/`, `.venv/` và `.env`. Đã đối chiếu các import cùng thông tin phiên bản đã cài và ghi ba thư viện trực tiếp vào [requirements.txt](requirements.txt). Chưa thử cài mới. Không can thiệp vào tiến trình S1.
+**Tiến độ S1–S4.** S1 đủ 14 cấu hình (574 lượt), S2 đủ 4 (164), S3 đủ 6 kể cả H2-delay (246), S4 đủ 4 (164). Cả 28 dòng trong `coverage.csv` đều có 120 luồng, 1 lượt Dijkstra, 20 lượt ECMP, 20 lượt WCMP, `paired=True` và `complete=True`. Khóa của 1.148 dòng trong `runs.csv` khớp bốn tệp kế hoạch. Với mỗi loại tệp đầu ra gốc ở mục 9, có 1.148 tệp trên máy. Cả 7 bảng chung khớp các dòng dữ liệu trong bảng từng kịch bản sau khi sắp xếp. Có 45 PNG kích thước 1.600 × 928 pixel.
+
+**Đọc sơ bộ S4.** Trong `compare.csv`, PTD của P1 sau thông báo bằng 0% cho cả ba thuật toán ở cả bốn mức tải. Tại 30 Mbps, ECMP phục hồi 4/20 lượt, WCMP 20/20. Tại 45 Mbps, ECMP phục hồi 17/20 lượt, WCMP 4/20, các lượt còn lại timeout. Mốc trước lỗi trung bình tương ứng là 35,24 và 45,30 Mbps. Theo `phase_metrics.csv`, PDR sau thông báo ở 45 Mbps lần lượt là 71,42% và 86,01%. Cần đọc RT cùng mốc riêng của từng lượt và hiệu năng thực tế. Chưa kiểm tra lại chuỗi thời gian từng lượt.
+
+**Đối chiếu dữ liệu chính.** Ở S3-H0, 2.400 ánh xạ luồng (20 seed × 120 luồng) trùng nhau giữa ECMP và WCMP, kể cả số byte. Với S1 ở 45 Mbps, S2 có 3 đường và S3-H2, cả 41 dòng trong `runs.csv` khớp nhau sau khi bỏ tên kịch bản và mã cấu hình. S3-H2 có JFI trung bình lần lượt 0,8123 và 0,9762, PDR 87,69% và 99,70% theo thứ tự ECMP và WCMP. Ở 164 lượt S4, nhật ký ghi lỗi lúc 50 s và cập nhật lúc 50,1 s. Cả 19.680 ánh xạ luồng trong pha chờ giữ nguyên đường trước lỗi. Sau cập nhật, mọi luồng chỉ dùng P2 hoặc P3. Đã đối chiếu tệp có sẵn, không biên dịch, chạy mô phỏng, chạy chương trình phân tích hay vẽ lại hình.
+
+**Lưu trữ kết quả.** Bộ dùng để viết báo cáo gồm [7 bảng CSV](analysis/main/) và [45 biểu đồ PNG](figures/main/flows-120/). Git bỏ qua dữ liệu gốc `results/`, bản biên dịch và cấu hình máy. Giữ bản gốc để đối chiếu từng luồng, từng khoảng thời gian của mỗi lượt và XML khi cần.
+
+**GitHub.** Đã tạo kho riêng tư [Phuc12012005/ns3-multipath-routing](https://github.com/Phuc12012005/ns3-multipath-routing), nối `origin` với kho cục bộ trên nhánh `main`. Khi tạo kho, Git bỏ qua cả `analysis/` và `figures/`. Quy tắc hiện tại trên máy được ghi ở mục lưu trữ kết quả phía trên. Đã đối chiếu các import cùng thông tin phiên bản đã cài và ghi ba thư viện trực tiếp vào [requirements.txt](requirements.txt). Chưa thử cài mới.
 
 Đã bổ sung hướng dẫn clone, cài thư viện Python, chọn `NS3_BUILD` và lưu mã commit cùng dữ liệu vào [README.md](README.md). Đã đối chiếu bằng cách đọc Makefile và cấu trúc thư mục. Chưa chạy build, mô phỏng hoặc phân tích trong bước chuẩn bị GitHub.
 
 Đã đẩy 17 tệp lên `origin/main` trong commit đầu tiên [9d13ef5](https://github.com/Phuc12012005/ns3-multipath-routing/commit/9d13ef52f16307272be7eddf055362bd8e1a37ba). Đã xác nhận GitHub báo kho riêng tư, mã commit trên máy và GitHub trùng nhau, `git diff --cached --check` không báo lỗi. S1 đã bắt đầu trước khi tạo Git nên chưa thể gắn dữ liệu đó với commit này. Chưa chọn giấy phép phân phối mã.
 
-### Gợi ý bố cục bài báo
+### Đề cương báo cáo đồ án môn học
 
-Đã đối chiếu bố cục IMRaD với kế hoạch ở mục 3–7. Có thể tách phần nghiên cứu liên quan và cấu hình mô phỏng, trình bày kết quả theo S1–S4 rồi thảo luận giới hạn. Đây là gợi ý, chưa chốt mẫu bài. Có thể viết phương pháp trước. Chờ số liệu bản mới để hoàn thiện kết quả, kết luận và tóm tắt. Không thay đổi mã hay chạy mô phỏng trong bước này.
+Người dùng đã chốt phương án 1. Đã đồng bộ tên đề tài ở mục 1, README, đề cương và hướng dẫn viết báo cáo. ECMP và WCMP là hai phương pháp cân bằng tải được so sánh, Dijkstra đơn đường là đối chứng. Thiết kế S1–S4 giữ nguyên.
+
+**Rà soát phương pháp theo tên đề tài.** Đã đối chiếu thiết kế với mã chọn đường, kịch bản, phép đo và tổng hợp Python. Thiết kế phù hợp để so sánh ECMP với WCMP theo dung lượng tĩnh trên các nhánh độc lập, với 120 luồng UDP cùng tốc độ. S3 trả lời trực tiếp câu hỏi về cân bằng tải. Đọc JFI chuẩn hóa và PTD cùng MLU, thông lượng và PDR. S1 ở 45 Mbps, S2 với 3 đường và S3-H2 trùng điều kiện, có thể dùng để kiểm tra chéo theo seed, không gộp thành ba mẫu độc lập.
+
+**Đối chiếu ba mục tiêu với phép đo.** Đã đọc lại thiết kế, mã C++ và cách tổng hợp Python. S3 kiểm tra mức phân tải theo dung lượng và S1 cho biết khi nào khác biệt này đi kèm thay đổi hiệu năng. S2 chỉ so sánh từng cấu hình. S4 trả lời về tỷ trọng byte được phân tại nguồn và phục hồi thông lượng khi lỗi liên kết giữa P1 với thông báo cố định 100 ms. PTD theo pha không cho biết từng luồng đổi từ đường nào sang đường nào. Nếu cần nêu điều đó, đối chiếu `mapping.csv` theo cùng luồng và lượt. Không suy ra tốc độ hội tụ giao thức. Ở S4 tải 45 Mbps, PTD trung bình sau thông báo trên P2/P3 là 50,17%/49,83% với ECMP và 25,58%/74,42% với WCMP. Đây là số đọc từ `distribution.csv`, cần diễn giải cùng PDR và mốc RT ở trên. Chưa thay đổi câu hỏi, thiết kế hay mã.
+
+**Điều chỉnh đã chốt.** Đã cập nhật [đề cương](REPORT_OUTLINE.md) theo câu hỏi nghiên cứu ở mục 1, tách rõ 7 mục phương pháp và ưu tiên JFI, PTD, MLU. Đã đối chiếu 4 kịch bản với thiết kế hiện có. S2 xét cấu hình đường, S3 là trọng tâm, S4 xét phân phối lại tải qua ba giai đoạn. Không bổ sung thí nghiệm thay đổi số luồng hay phần phân tích thống kê riêng. Chưa sửa mã hay chạy mô phỏng.
+
+Đã xóa tệp bản thảo báo cáo theo yêu cầu và gỡ các liên kết đến tệp này trong đề cương và tài liệu dự án. Ba hình minh họa trong đề cương là nội dung dự kiến.
+
+**Tài liệu bàn giao.** Đã đồng bộ [README](README.md), [hướng dẫn viết](REPORT_PROMPT.md) và [đề cương](REPORT_OUTLINE.md) với mục 1, 6–8. Báo cáo viết bằng tiếng Việt, gồm Tóm tắt, năm phần chính và Tài liệu tham khảo. Phần V chỉ có Kết luận. Đã Việt hóa các tiêu đề, hướng dẫn ghi chú thích và chỉ rõ nguồn xác nhận ánh xạ H0, S4. Giữ gợi ý số trang. Viết ngắn gọn, không trình bày mã nguồn. Đã đối chiếu câu hỏi nghiên cứu, phạm vi S1–S4 và tên cột trong các bảng có sẵn. Không còn liên kết đến tệp đã xóa. Chỉ sửa Markdown, không chạy mô phỏng, phân tích dữ liệu hoặc tạo hình.
+
+**Đánh giá trước khi chỉnh sửa hướng dẫn viết báo cáo.** Đã đối chiếu prompt với đề cương, mã đo lường và bảng S2, S4. Các điểm cần làm rõ gồm cách xác định mức tải đầu tiên có mất gói, diễn giải khoảng tin cậy, phục hồi theo mốc riêng và xử lý dữ liệu thiếu. Các điều chỉnh được ghi dưới đây.
+
+**Chấm tài liệu Markdown trước khi chỉnh sửa.** Đã đọc lại 5 tệp và đánh giá theo mục đích, độ rõ ràng, nhất quán và khả năng sử dụng. Điểm tham khảo trên thang 10 gồm AGENTS 9,5, README 9, REPORT_OUTLINE 8,5, PROJECT_CONTEXT 8 và REPORT_PROMPT 7,5. Trung bình 8,5. Ưu tiên làm rõ cách diễn giải RT và độ bất định trong prompt, sau đó bổ sung cách tổng hợp số liệu trong đề cương. Chỉ cập nhật tiến độ trong tệp này, chưa chỉnh bốn tệp còn lại hoặc chạy chương trình.
+
+**Cập nhật đề cương.** Đã giữ câu hỏi chính, bổ sung RQ1–RQ3 và liên kết từng câu với kịch bản và chỉ số. Bổ sung cách dùng nghiên cứu liên quan, ghép cặp seed, tổng hợp theo lượt, diễn giải S1 và S4, thảo luận giới hạn ở mục 4.5 và trích dẫn IEEE. Đã đối chiếu 14 + 4 + 6 + 4 cấu hình với mục 7 và giữ năm phần chính. Chưa thay đổi thiết kế hoặc chạy chương trình.
+
+**Cập nhật hướng dẫn viết báo cáo.** Đã đồng bộ prompt với RQ1–RQ3, thêm hướng dẫn chọn bảng, kiểm tra độ phủ, đọc khoảng tin cậy và diễn giải kết quả theo từng kịch bản. Đã nêu cách xử lý dữ liệu thiếu, kiểm chứng trích dẫn IEEE và tự rà soát bản thảo. Đã đọc tiêu đề các CSV S4 để đối chiếu tên cột. Chưa chạy chương trình, chưa thử tạo báo cáo. Đã đọc lại hai tệp và đối chiếu với mục 1, 6, 7 và 9. Câu hỏi chính, 28 cấu hình, 1.148 lượt dự kiến, tám chỉ số và cách tổng hợp giữ nguyên. Đã làm rõ công thức thông lượng toàn lượt và bốn trạng thái RT. Chưa đánh giá chất lượng bản báo cáo do AI tạo.
+
+**Bước tiếp theo.** Đã đủ dữ liệu để viết báo cáo. Trước khi bàn giao, nhánh `main` trên GitHub ở `484b179` có 17 tệp, chưa có bộ CSV, PNG, đề cương và hướng dẫn viết. Đã cập nhật đề cương và hướng dẫn viết bằng tiếng Việt. README đã liên kết 7 bảng và thư mục hình, bổ sung bảng H2 đối chiếu với `distribution.csv`, tách thao tác sau khi clone khỏi thao tác cần dữ liệu gốc và dùng thư mục mới để tránh trùng đầu ra. Các lệnh được đối chiếu bằng cách đọc mã, chưa chạy lại. Tiếp theo, đồng bộ bộ bàn giao lên kho riêng tư.
 
 ### Chạy thực nghiệm chính
 
