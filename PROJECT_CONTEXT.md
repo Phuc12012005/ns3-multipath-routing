@@ -353,6 +353,15 @@ Các số đo dưới đây lấy trước refactor. Đã cập nhật [README.m
 
 **Lưu trữ kết quả.** Bộ dùng để viết báo cáo gồm [7 bảng CSV](analysis/main/) và [45 biểu đồ PNG](figures/main/flows-120/). Git bỏ qua dữ liệu gốc `results/`, bản biên dịch và cấu hình máy. Giữ bản gốc để đối chiếu từng luồng, từng khoảng thời gian của mỗi lượt và XML khi cần.
 
+**Phân tích cho phần IV.** Đã đọc các bảng trong `analysis/main/` để hướng dẫn phân tích theo mục 4.1–4.5 của đề cương. Không chạy lại chương trình. Các cặp số dưới đây theo thứ tự ECMP rồi WCMP.
+
+- S1 có mất gói lần đầu trong các mức đã đo ở 10 Mbps với Dijkstra (1/1), 25 Mbps với ECMP (3/20, seed 7, 15, 20) và 40 Mbps với WCMP (1/20, seed 15). Ở 70 Mbps, thông lượng IP trung bình đạt 53,63 và 59,57 Mbps nhưng độ trễ lần lượt là 45,40 và 53,52 ms.
+- S2 có JFI trung bình của WCMP cao hơn ở cả bốn cấu hình. Với 2 đường 15/45 Mbps, nhánh nhỏ chiếm 25% dung lượng và nhận 50,17% hoặc 25,58% tải. PDR tương ứng là 82,24% và 99,74%. Không tách riêng được tác động của số đường.
+- S3-H2 có PTD trung bình trên P1 là 33,92% và 16,96% so với tỷ trọng dung lượng 16,67%. Thông lượng IP trung bình và nửa độ rộng khoảng tin cậy 95% là 40,54 ± 1,06 và 46,09 ± 0,20 Mbps. H2-delay làm độ trễ tăng từ 37,22 lên 54,16 ms và từ 19,25 lên 39,23 ms, thông lượng và jitter giữ nguyên.
+- S4 ở 30 Mbps có PDR trước lỗi, trong pha chờ và sau thông báo lần lượt là 95,13%, 63,93%, 82,24% với ECMP và 99,995% (làm tròn), 79,33%, 99,74% với WCMP. Ở 45 Mbps, thông lượng trung bình trong riêng khoảng [51,0 s, 51,1 s) là 32,99 và 39,74 Mbps. Đọc cùng số lượt phục hồi ở trên. Chưa tính lại RT từ dữ liệu gốc của mỗi lượt.
+
+Khi viết phần IV, chọn hình và số liệu trả lời RQ1–RQ3, ghi điều kiện đo, giải thích cơ chế và giới hạn. Chưa tạo bản thảo báo cáo.
+
 **GitHub.** Đã tạo kho riêng tư [Phuc12012005/ns3-multipath-routing](https://github.com/Phuc12012005/ns3-multipath-routing), nối `origin` với kho cục bộ trên nhánh `main`. Khi tạo kho, Git bỏ qua cả `analysis/` và `figures/`. Quy tắc hiện tại trên máy được ghi ở mục lưu trữ kết quả phía trên. Đã đối chiếu các import cùng thông tin phiên bản đã cài và ghi ba thư viện trực tiếp vào [requirements.txt](requirements.txt). Chưa thử cài mới.
 
 Đã bổ sung hướng dẫn clone, cài thư viện Python, chọn `NS3_BUILD` và lưu mã commit cùng dữ liệu vào [README.md](README.md). Đã đối chiếu bằng cách đọc Makefile và cấu trúc thư mục. Chưa chạy build, mô phỏng hoặc phân tích trong bước chuẩn bị GitHub.
@@ -382,6 +391,8 @@ Người dùng đã chốt phương án 1. Đã đồng bộ tên đề tài ở
 **Cập nhật hướng dẫn viết báo cáo.** Đã đồng bộ prompt với RQ1–RQ3, thêm hướng dẫn chọn bảng, kiểm tra độ phủ, đọc khoảng tin cậy và diễn giải kết quả theo từng kịch bản. Đã nêu cách xử lý dữ liệu thiếu, kiểm chứng trích dẫn IEEE và tự rà soát bản thảo. Đã đọc tiêu đề các CSV S4 để đối chiếu tên cột. Chưa chạy chương trình, chưa thử tạo báo cáo. Đã đọc lại hai tệp và đối chiếu với mục 1, 6, 7 và 9. Câu hỏi chính, 28 cấu hình, 1.148 lượt dự kiến, tám chỉ số và cách tổng hợp giữ nguyên. Đã làm rõ công thức thông lượng toàn lượt và bốn trạng thái RT. Chưa đánh giá chất lượng bản báo cáo do AI tạo.
 
 **Bàn giao trên GitHub.** Đã đẩy [commit 836ca1f](https://github.com/Phuc12012005/ns3-multipath-routing/commit/836ca1f5361657c2a0f9b39f831d3c343f213e0a) lên `origin/main` của kho riêng tư. Đã đối chiếu mã commit và danh sách tệp qua GitHub. Tổng cộng 71 tệp gồm 7 CSV, 45 PNG, 5 Markdown và 14 tệp mã nguồn, cấu hình và phụ thuộc. `git diff --cached --check` không báo lỗi. Giữ nguyên mã mô phỏng, phân tích, vẽ biểu đồ và thiết kế thực nghiệm. README đã liên kết các bảng và hình, bổ sung bảng H2 đối chiếu với `distribution.csv`, tách thao tác sau khi clone khỏi thao tác cần dữ liệu gốc và dùng thư mục mới để tránh trùng đầu ra. Các lệnh được đối chiếu bằng cách đọc mã, chưa chạy lại.
+
+**Đánh giá khả năng tạo báo cáo từ hướng dẫn hiện tại.** Đã đọc lại prompt, đề cương và README, đối chiếu với bảng kết quả và cách lấy dữ liệu cho biểu đồ. Hướng dẫn đủ để viết bản thảo có cơ sở. Khi rà bản thảo, kiểm tra giải thích trường hợp JFI của ECMP tăng nhưng PDR giảm từ H3 sang H4, phân biệt hình PDR và MLU toàn lượt của S4 với số đo theo pha, và tránh lặp nội dung giữa mục 4.5, Kết luận và Tóm tắt. Chưa có bản báo cáo để đánh giá trực tiếp lập luận, nguồn trích dẫn và bố cục trang. Chỉ ghi nhận đánh giá tại đây, không sửa prompt hay chạy chương trình.
 
 **Bước tiếp theo.** Người viết có thể dùng bộ trên GitHub để viết báo cáo tiếng Việt và làm slide. Chuẩn bị thêm ba hình minh họa lý thuyết ở mục 8, kiểm chứng nguồn trích dẫn và đối chiếu số liệu trong bản thảo. Giữ bản sao dữ liệu gốc trên máy để tra cứu từng luồng hoặc kiểm tra lại RT từ từng khoảng 100 ms khi cần.
 
