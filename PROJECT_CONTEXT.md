@@ -330,6 +330,8 @@ Các số đo dưới đây lấy trước refactor. Đã cập nhật [README.m
 
 Đã bổ sung hướng dẫn clone, cài thư viện Python, chọn `NS3_BUILD` và lưu mã commit cùng dữ liệu vào [README.md](README.md). Đã đối chiếu bằng cách đọc Makefile và cấu trúc thư mục. Chưa chạy build, mô phỏng hoặc phân tích trong bước chuẩn bị GitHub.
 
+Đã đẩy 17 tệp lên `origin/main` trong commit đầu tiên [9d13ef5](https://github.com/Phuc12012005/ns3-multipath-routing/commit/9d13ef52f16307272be7eddf055362bd8e1a37ba). Đã xác nhận GitHub báo kho riêng tư, mã commit trên máy và GitHub trùng nhau, `git diff --cached --check` không báo lỗi. S1 đã bắt đầu trước khi tạo Git nên chưa thể gắn dữ liệu đó với commit này. Chưa chọn giấy phép phân phối mã.
+
 ### Gợi ý bố cục bài báo
 
 Đã đối chiếu bố cục IMRaD với kế hoạch ở mục 3–7. Có thể tách phần nghiên cứu liên quan và cấu hình mô phỏng, trình bày kết quả theo S1–S4 rồi thảo luận giới hạn. Đây là gợi ý, chưa chốt mẫu bài. Có thể viết phương pháp trước. Chờ số liệu bản mới để hoàn thiện kết quả, kết luận và tóm tắt. Không thay đổi mã hay chạy mô phỏng trong bước này.
