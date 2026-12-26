@@ -394,6 +394,8 @@ Người dùng đã chốt phương án 1. Đã đồng bộ tên đề tài ở
 
 **Đánh giá khả năng tạo báo cáo từ hướng dẫn hiện tại.** Đã đọc lại prompt, đề cương và README, đối chiếu với bảng kết quả và cách lấy dữ liệu cho biểu đồ. Hướng dẫn đủ để viết bản thảo có cơ sở. Khi rà bản thảo, kiểm tra giải thích trường hợp JFI của ECMP tăng nhưng PDR giảm từ H3 sang H4, phân biệt hình PDR và MLU toàn lượt của S4 với số đo theo pha, và tránh lặp nội dung giữa mục 4.5, Kết luận và Tóm tắt. Chưa có bản báo cáo để đánh giá trực tiếp lập luận, nguồn trích dẫn và bố cục trang. Chỉ ghi nhận đánh giá tại đây, không sửa prompt hay chạy chương trình.
 
+**Đồng bộ ghi chú phân tích.** Đã đẩy [commit db2389a](https://github.com/Phuc12012005/ns3-multipath-routing/commit/db2389a82bc401d40c8ff5de4aacdcf9ce1126b0) lên `origin/main`. Đã xác nhận mã commit tại máy và trên GitHub trùng nhau, kiểm tra khoảng trắng không báo lỗi. Thay đổi chỉ gồm ghi chú phân tích S1–S4 và đánh giá hướng dẫn viết trong tài liệu này. Giữ nguyên prompt, đề cương và quy tắc bỏ qua dữ liệu thô.
+
 **Bước tiếp theo.** Người viết có thể dùng bộ trên GitHub để viết báo cáo tiếng Việt và làm slide. Chuẩn bị thêm ba hình minh họa lý thuyết ở mục 8, kiểm chứng nguồn trích dẫn và đối chiếu số liệu trong bản thảo. Giữ bản sao dữ liệu gốc trên máy để tra cứu từng luồng hoặc kiểm tra lại RT từ từng khoảng 100 ms khi cần.
 
 ### Chạy thực nghiệm chính
