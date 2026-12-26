@@ -28,7 +28,7 @@ Theo [AGENTS.md](AGENTS.md), trợ lý cập nhật tài liệu này ngay sau m�
 - Đã duyệt kế hoạch, gồm công cụ, cấu hình ban đầu, ECMP theo luồng, 8 tiêu chí, 4 kịch bản và lộ trình.
 - Đã duyệt quy ước xác định thời điểm phục hồi ở mục 6.
 - So sánh ECMP và WCMP theo luồng, dùng Dijkstra đơn đường làm đối chứng. Chỉ xét S1–S4 với 120 luồng UDP cùng tốc độ, chi phí 1 mỗi liên kết và độ trễ thông báo lỗi 100 ms ở S4. Giữ nguyên 28 cấu hình, 8 chỉ số và cách tổng hợp hiện có.
-- Mỗi kịch bản dùng một lệnh C++ để so sánh ba phương pháp. S1–S4 đã đủ 28/28 cấu hình, 1.148 lượt. Xem [độ phủ](analysis/main/coverage.csv) và kết quả đối chiếu ở mục 11. Không dùng kết quả kiểm thử cũ ở 5 và 15 Mbps để viết phần kết quả.
+- Mỗi kịch bản dùng một lệnh C++ để so sánh ba phương pháp. S1–S4 đã đủ 28/28 cấu hình, 1.148 lượt. Đã bàn giao [dữ liệu](analysis/main/), [biểu đồ](figures/main/flows-120/) và [hướng dẫn viết báo cáo tiếng Việt](REPORT_PROMPT.md) trên GitHub. Xem [độ phủ](analysis/main/coverage.csv) và kết quả đối chiếu ở mục 11. Không dùng kết quả kiểm thử cũ ở 5 và 15 Mbps để viết phần kết quả.
 
 ## 2. Công cụ
 
@@ -345,6 +345,8 @@ Các số đo dưới đây lấy trước refactor. Đã cập nhật [README.m
 
 **Tiến độ S1–S4.** S1 đủ 14 cấu hình (574 lượt), S2 đủ 4 (164), S3 đủ 6 kể cả H2-delay (246), S4 đủ 4 (164). Cả 28 dòng trong `coverage.csv` đều có 120 luồng, 1 lượt Dijkstra, 20 lượt ECMP, 20 lượt WCMP, `paired=True` và `complete=True`. Khóa của 1.148 dòng trong `runs.csv` khớp bốn tệp kế hoạch. Với mỗi loại tệp đầu ra gốc ở mục 9, có 1.148 tệp trên máy. Cả 7 bảng chung khớp các dòng dữ liệu trong bảng từng kịch bản sau khi sắp xếp. Có 45 PNG kích thước 1.600 × 928 pixel.
 
+**Xác nhận từ người dùng.** Đã đối chiếu bảng độ phủ người dùng gửi với `analysis/main/coverage.csv` và số dòng `runs.csv`. Đủ 28/28 cấu hình và 1.148 lượt. Người dùng xác nhận đã vẽ xong, có đủ 45 tên tệp PNG trong `figures/main/flows-120/`. Chuyển sang phân tích phần IV từ các bảng và hình có sẵn.
+
 **Đọc sơ bộ S4.** Trong `compare.csv`, PTD của P1 sau thông báo bằng 0% cho cả ba thuật toán ở cả bốn mức tải. Tại 30 Mbps, ECMP phục hồi 4/20 lượt, WCMP 20/20. Tại 45 Mbps, ECMP phục hồi 17/20 lượt, WCMP 4/20, các lượt còn lại timeout. Mốc trước lỗi trung bình tương ứng là 35,24 và 45,30 Mbps. Theo `phase_metrics.csv`, PDR sau thông báo ở 45 Mbps lần lượt là 71,42% và 86,01%. Cần đọc RT cùng mốc riêng của từng lượt và hiệu năng thực tế. Chưa kiểm tra lại chuỗi thời gian từng lượt.
 
 **Đối chiếu dữ liệu chính.** Ở S3-H0, 2.400 ánh xạ luồng (20 seed × 120 luồng) trùng nhau giữa ECMP và WCMP, kể cả số byte. Với S1 ở 45 Mbps, S2 có 3 đường và S3-H2, cả 41 dòng trong `runs.csv` khớp nhau sau khi bỏ tên kịch bản và mã cấu hình. S3-H2 có JFI trung bình lần lượt 0,8123 và 0,9762, PDR 87,69% và 99,70% theo thứ tự ECMP và WCMP. Ở 164 lượt S4, nhật ký ghi lỗi lúc 50 s và cập nhật lúc 50,1 s. Cả 19.680 ánh xạ luồng trong pha chờ giữ nguyên đường trước lỗi. Sau cập nhật, mọi luồng chỉ dùng P2 hoặc P3. Đã đối chiếu tệp có sẵn, không biên dịch, chạy mô phỏng, chạy chương trình phân tích hay vẽ lại hình.
@@ -379,7 +381,9 @@ Người dùng đã chốt phương án 1. Đã đồng bộ tên đề tài ở
 
 **Cập nhật hướng dẫn viết báo cáo.** Đã đồng bộ prompt với RQ1–RQ3, thêm hướng dẫn chọn bảng, kiểm tra độ phủ, đọc khoảng tin cậy và diễn giải kết quả theo từng kịch bản. Đã nêu cách xử lý dữ liệu thiếu, kiểm chứng trích dẫn IEEE và tự rà soát bản thảo. Đã đọc tiêu đề các CSV S4 để đối chiếu tên cột. Chưa chạy chương trình, chưa thử tạo báo cáo. Đã đọc lại hai tệp và đối chiếu với mục 1, 6, 7 và 9. Câu hỏi chính, 28 cấu hình, 1.148 lượt dự kiến, tám chỉ số và cách tổng hợp giữ nguyên. Đã làm rõ công thức thông lượng toàn lượt và bốn trạng thái RT. Chưa đánh giá chất lượng bản báo cáo do AI tạo.
 
-**Bước tiếp theo.** Đã đủ dữ liệu để viết báo cáo. Trước khi bàn giao, nhánh `main` trên GitHub ở `484b179` có 17 tệp, chưa có bộ CSV, PNG, đề cương và hướng dẫn viết. Đã cập nhật đề cương và hướng dẫn viết bằng tiếng Việt. README đã liên kết 7 bảng và thư mục hình, bổ sung bảng H2 đối chiếu với `distribution.csv`, tách thao tác sau khi clone khỏi thao tác cần dữ liệu gốc và dùng thư mục mới để tránh trùng đầu ra. Các lệnh được đối chiếu bằng cách đọc mã, chưa chạy lại. Tiếp theo, đồng bộ bộ bàn giao lên kho riêng tư.
+**Bàn giao trên GitHub.** Đã đẩy [commit 836ca1f](https://github.com/Phuc12012005/ns3-multipath-routing/commit/836ca1f5361657c2a0f9b39f831d3c343f213e0a) lên `origin/main` của kho riêng tư. Đã đối chiếu mã commit và danh sách tệp qua GitHub. Tổng cộng 71 tệp gồm 7 CSV, 45 PNG, 5 Markdown và 14 tệp mã nguồn, cấu hình và phụ thuộc. `git diff --cached --check` không báo lỗi. Giữ nguyên mã mô phỏng, phân tích, vẽ biểu đồ và thiết kế thực nghiệm. README đã liên kết các bảng và hình, bổ sung bảng H2 đối chiếu với `distribution.csv`, tách thao tác sau khi clone khỏi thao tác cần dữ liệu gốc và dùng thư mục mới để tránh trùng đầu ra. Các lệnh được đối chiếu bằng cách đọc mã, chưa chạy lại.
+
+**Bước tiếp theo.** Người viết có thể dùng bộ trên GitHub để viết báo cáo tiếng Việt và làm slide. Chuẩn bị thêm ba hình minh họa lý thuyết ở mục 8, kiểm chứng nguồn trích dẫn và đối chiếu số liệu trong bản thảo. Giữ bản sao dữ liệu gốc trên máy để tra cứu từng luồng hoặc kiểm tra lại RT từ từng khoảng 100 ms khi cần.
 
 ### Chạy thực nghiệm chính
 
