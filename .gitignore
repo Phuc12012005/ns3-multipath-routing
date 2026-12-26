@@ -1,0 +1,27 @@
+# Local C++ build
+/simulation
+/build/
+*.o
+
+# Simulation runs, analysis tables and plots
+/results/
+/analysis/
+/figures/
+.pending-*/
+
+# Python environments and caches
+/.venv/
+/venv/
+/ns3-env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.swp
+.DS_Store
