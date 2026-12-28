@@ -408,6 +408,8 @@ Khi viết phần IV, chọn hình và số liệu trả lời RQ1–RQ3, ghi đ
 
 **Đổi tên đề tài.** Đã đưa tên chính thức vào cả sáu tệp Markdown, sửa câu hỏi ở mục 1, làm rõ vai trò của Dijkstra và ưu tiên hiệu năng đầu cuối ở mục 3, 6–8. Đã đối chiếu với quy tắc chọn đường và các chỉ số S3-H2 trong bảng có sẵn. Đã đồng bộ đề cương và hướng dẫn viết báo cáo. Mục 3.4.1 trình bày hiệu năng đầu cuối, mục 3.4.2 giải thích phân bố lưu lượng và sử dụng liên kết, mục 3.4.3 đo phục hồi. Đã sửa tham chiếu công thức thông lượng và ghép RQ1 với S1, RQ2 với S2–S3, RQ3 với S4. Đã bổ sung bảng H2 vào README, đối chiếu trung bình và nửa độ rộng khoảng tin cậy 95% với `metrics.csv`. Đã rà cả sáu tệp, xác nhận tên chính thức thống nhất, không còn tên cũ và các tham chiếu RQ khớp từng kịch bản. Thay đổi chỉ gồm sáu tệp Markdown. Không sửa mã hoặc chạy lại mô phỏng, phân tích hay vẽ hình.
 
+**Đồng bộ tài liệu lên GitHub.** Đã đẩy [commit edae597](https://github.com/Phuc12012005/ns3-multipath-routing/commit/edae597cd4c42c84df6a4e59b80a9f1612961ebb) lên `origin/main` của kho riêng tư. Commit gồm năm tệp Markdown đã sửa và tệp phân công thuyết trình mới. Đã xác nhận mã commit trên máy trùng với nhánh `main` trên GitHub sau khi đẩy. Kiểm tra khoảng trắng không báo lỗi. Mã nguồn và dữ liệu giữ nguyên.
+
 **Bước tiếp theo.** Nhóm phân người theo thế mạnh, điều chỉnh thời lượng và tập trả lời câu phản biện trong từng phần. Chuẩn bị thêm ba hình minh họa lý thuyết ở mục 8, kiểm chứng nguồn trích dẫn và đối chiếu số liệu trong bản thảo. Giữ bản sao dữ liệu gốc trên máy để tra cứu từng luồng hoặc kiểm tra lại RT từ từng khoảng 100 ms khi cần.
 
 ### Chạy thực nghiệm chính
