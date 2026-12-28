@@ -6,6 +6,8 @@ Theo [AGENTS.md](AGENTS.md), trợ lý cập nhật tài liệu này ngay sau m�
 
 **Tên đề tài chính thức** · Đánh giá hiệu năng định tuyến đa đường với ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
 
+**Ngôn ngữ báo cáo** · Tiếng Anh cho toàn bộ bản nộp. Tên tiếng Anh trên bìa là *Performance Evaluation of ECMP and WCMP Multipath Routing in Wired IP Networks Using ns-3*. Giữ tiếng Việt khi hướng dẫn nhóm.
+
 **Phạm vi đánh giá.** Đề tài đo hiệu năng truyền dữ liệu của mạng khi dùng các phương pháp định tuyến khác nhau. Nhóm so sánh ECMP và WCMP theo luồng với đối chứng đơn đường. Các phép đo phản ánh chất lượng truyền tải và khả năng phục hồi thông lượng. Chi phí tính toán của thuật toán và thời gian hội tụ giao thức nằm ngoài phạm vi.
 
 ### Mục tiêu
@@ -32,7 +34,7 @@ Theo [AGENTS.md](AGENTS.md), trợ lý cập nhật tài liệu này ngay sau m�
 - Đã duyệt kế hoạch, gồm công cụ, cấu hình ban đầu, ECMP theo luồng, 8 tiêu chí, 4 kịch bản và lộ trình.
 - Đã duyệt quy ước xác định thời điểm phục hồi ở mục 6.
 - So sánh ECMP và WCMP theo luồng, dùng Dijkstra đơn đường làm đối chứng. Chỉ xét S1–S4 với 120 luồng UDP cùng tốc độ, chi phí 1 mỗi liên kết và độ trễ thông báo lỗi 100 ms ở S4. Giữ nguyên 28 cấu hình, 8 chỉ số và cách tổng hợp hiện có.
-- Mỗi kịch bản dùng một lệnh C++ để so sánh ba phương pháp. S1–S4 đã đủ 28/28 cấu hình, 1.148 lượt. Đã bàn giao [dữ liệu](analysis/main/), [biểu đồ](figures/main/flows-120/) và [hướng dẫn viết báo cáo tiếng Việt](REPORT_PROMPT.md) trên GitHub. Xem [độ phủ](analysis/main/coverage.csv) và kết quả đối chiếu ở mục 11. Không dùng kết quả kiểm thử cũ ở 5 và 15 Mbps để viết phần kết quả.
+- Mỗi kịch bản dùng một lệnh C++ để so sánh ba phương pháp. S1–S4 đã đủ 28/28 cấu hình, 1.148 lượt. Đã bàn giao [dữ liệu](analysis/main/), [biểu đồ](figures/main/flows-120/) và [hướng dẫn viết báo cáo](REPORT_PROMPT.md) trên GitHub. Xem [độ phủ](analysis/main/coverage.csv) và kết quả đối chiếu ở mục 11. Không dùng kết quả kiểm thử cũ ở 5 và 15 Mbps để viết phần kết quả.
 
 ## 2. Công cụ
 
@@ -386,7 +388,7 @@ Khi viết phần IV, chọn hình và số liệu trả lời RQ1–RQ3, ghi đ
 
 Đã xóa tệp bản thảo báo cáo theo yêu cầu và gỡ các liên kết đến tệp này trong đề cương và tài liệu dự án. Ba hình minh họa trong đề cương là nội dung dự kiến.
 
-**Tài liệu bàn giao.** Đã đồng bộ [README](README.md), [hướng dẫn viết](REPORT_PROMPT.md) và [đề cương](REPORT_OUTLINE.md) với mục 1, 6–8. Báo cáo viết bằng tiếng Việt, gồm Tóm tắt, năm phần chính và Tài liệu tham khảo. Phần V chỉ có Kết luận. Đã Việt hóa các tiêu đề, hướng dẫn ghi chú thích và chỉ rõ nguồn xác nhận ánh xạ H0, S4. Giữ gợi ý số trang. Viết ngắn gọn, không trình bày mã nguồn. Đã đối chiếu câu hỏi nghiên cứu, phạm vi S1–S4 và tên cột trong các bảng có sẵn. Không còn liên kết đến tệp đã xóa. Chỉ sửa Markdown, không chạy mô phỏng, phân tích dữ liệu hoặc tạo hình.
+**Tài liệu bàn giao.** Đã đồng bộ [README](README.md), [hướng dẫn viết](REPORT_PROMPT.md) và [đề cương](REPORT_OUTLINE.md) với mục 1, 6–8. Báo cáo tiếng Anh gồm Abstract, năm phần chính và References. Phần V chỉ có Conclusion. Đã thống nhất các tiêu đề, hướng dẫn ghi chú thích và chỉ rõ nguồn xác nhận ánh xạ H0, S4. Giữ gợi ý số trang. Viết ngắn gọn, không trình bày mã nguồn. Đã đối chiếu câu hỏi nghiên cứu, phạm vi S1–S4 và tên cột trong các bảng có sẵn. Không còn liên kết đến tệp đã xóa. Chỉ sửa Markdown, không chạy mô phỏng, phân tích dữ liệu hoặc tạo hình.
 
 **Đánh giá trước khi chỉnh sửa hướng dẫn viết báo cáo.** Đã đối chiếu prompt với đề cương, mã đo lường và bảng S2, S4. Các điểm cần làm rõ gồm cách xác định mức tải đầu tiên có mất gói, diễn giải khoảng tin cậy, phục hồi theo mốc riêng và xử lý dữ liệu thiếu. Các điều chỉnh được ghi dưới đây.
 
@@ -402,13 +404,23 @@ Khi viết phần IV, chọn hình và số liệu trả lời RQ1–RQ3, ghi đ
 
 **Đồng bộ ghi chú phân tích.** Đã đẩy [commit db2389a](https://github.com/Phuc12012005/ns3-multipath-routing/commit/db2389a82bc401d40c8ff5de4aacdcf9ce1126b0) lên `origin/main`. Đã xác nhận mã commit tại máy và trên GitHub trùng nhau, kiểm tra khoảng trắng không báo lỗi. Thay đổi chỉ gồm ghi chú phân tích S1–S4 và đánh giá hướng dẫn viết trong tài liệu này. Giữ nguyên prompt, đề cương và quy tắc bỏ qua dữ liệu thô.
 
-**Phân công học và thuyết trình.** Đã chỉnh [hướng dẫn cho 4 thành viên](PHAN_CONG_THUYET_TRINH.md) theo yêu cầu mỗi người phụ trách một phần riêng, từ chuẩn bị slide đến trình bày và phản biện. TV1 giới thiệu bài toán (vừa sức, slide 1–2), TV2 giải thích Dijkstra, ECMP, WCMP bằng ví dụ lý thuyết (khó nhì, slide 3–5), TV3 trình bày thiết lập mô phỏng, bốn kịch bản và cách đo (vừa sức, slide 6–8), TV4 phân tích kết quả S1–S4 và kết luận (khó nhất, slide 9–13). Đã đối chiếu phạm vi với đề cương, tách ví dụ lý thuyết khỏi số đo và giữ các kết quả đã kiểm tra ở mục 11. Chỉ sửa Markdown, không chạy chương trình. Phương án 13 slide trong 15 phút là gợi ý. Chưa chốt tên người nói hoặc tạo slide.
+**Phân công học và thuyết trình.** Đã cập nhật [hướng dẫn cho 4 thành viên](PHAN_CONG_THUYET_TRINH.md) theo mục 1 và đề cương mới. Mỗi người tự chuẩn bị, nói một lượt và phụ trách phản biện phần của mình. TV1 đặt bài toán, vẽ mạng 8 nút và nêu RQ1–RQ3 (vừa sức, slide 1–2). TV2 giải thích bước Dijkstra dùng chung, cách chọn tuyến và ví dụ tính tay (khó nhì, slide 3–5). TV3 phụ trách thiết kế S1–S4, tám phép đo và trục thời gian phục hồi (vừa sức, slide 6–8). TV4 so sánh hiệu năng ba cấu hình, giải thích bằng phân tải và kết luận theo RQ1–RQ3 (khó nhất, slide 9–13). Đã đối chiếu phạm vi với mục 3–7, số đo S1–S4 với bảng có sẵn, gồm khoảng tin cậy H2, thông lượng ở khoảng 51,0–51,1 s, PDR theo pha và RT có điều kiện ở S4 tải 45 Mbps. Chỉ sửa Markdown, không chạy lại chương trình hoặc tính lại RT từ dữ liệu gốc. Phương án 13 slide trong 15 phút là gợi ý. Chưa chốt tên người nói hoặc tạo slide.
 
 **Điều chỉnh trọng tâm bài nói.** Đã cập nhật [phân công](PHAN_CONG_THUYET_TRINH.md) theo định hướng ở mục 1, giữ bốn phần độc lập và mức độ khó. Đã đọc `routing.h` để xác nhận cả ba cấu hình cùng dùng Dijkstra tìm tập đường ngắn nhất, sau đó chọn tuyến khác nhau. Đã đối chiếu bốn chỉ số đầu cuối S3-H2 trên slide 11 với `analysis/main/compare.csv`. Chỉ sửa tài liệu, không chạy lại chương trình.
 
 **Đổi tên đề tài.** Đã đưa tên chính thức vào cả sáu tệp Markdown, sửa câu hỏi ở mục 1, làm rõ vai trò của Dijkstra và ưu tiên hiệu năng đầu cuối ở mục 3, 6–8. Đã đối chiếu với quy tắc chọn đường và các chỉ số S3-H2 trong bảng có sẵn. Đã đồng bộ đề cương và hướng dẫn viết báo cáo. Mục 3.4.1 trình bày hiệu năng đầu cuối, mục 3.4.2 giải thích phân bố lưu lượng và sử dụng liên kết, mục 3.4.3 đo phục hồi. Đã sửa tham chiếu công thức thông lượng và ghép RQ1 với S1, RQ2 với S2–S3, RQ3 với S4. Đã bổ sung bảng H2 vào README, đối chiếu trung bình và nửa độ rộng khoảng tin cậy 95% với `metrics.csv`. Đã rà cả sáu tệp, xác nhận tên chính thức thống nhất, không còn tên cũ và các tham chiếu RQ khớp từng kịch bản. Thay đổi chỉ gồm sáu tệp Markdown. Không sửa mã hoặc chạy lại mô phỏng, phân tích hay vẽ hình.
 
 **Đồng bộ tài liệu lên GitHub.** Đã đẩy [commit edae597](https://github.com/Phuc12012005/ns3-multipath-routing/commit/edae597cd4c42c84df6a4e59b80a9f1612961ebb) lên `origin/main` của kho riêng tư. Commit gồm năm tệp Markdown đã sửa và tệp phân công thuyết trình mới. Đã xác nhận mã commit trên máy trùng với nhánh `main` trên GitHub sau khi đẩy. Kiểm tra khoảng trắng không báo lỗi. Mã nguồn và dữ liệu giữ nguyên.
+
+**Yêu cầu bản tiếng Anh.** Đã cập nhật ngôn ngữ bản nộp trong đề cương, hướng dẫn viết và README. Đã đọc lại bảng độ phủ, đủ 28 cấu hình với 1/20/20 lượt.
+
+**Trạng thái báo cáo Word.** Đã sửa và lưu tiêu đề trên bìa `ET4080E_ECMP_WCMP_Report.docx`. Còn chờ đối chiếu Abstract, mục tiêu, phần IV và Conclusion với đề cương hiện hành. Ở lần rà gần nhất, mục lục vẫn dùng cách đánh số câu hỏi cũ. Khi rà phần thân bài và cập nhật mục lục, dùng RQ1 cho S1, RQ2 cho S2–S3 và RQ3 cho S4.
+
+**Đối chiếu phân công với báo cáo tiếng Anh.** Đã thêm tên tiếng Anh và bảng tra mục đọc cho từng thành viên vào [phân công](PHAN_CONG_THUYET_TRINH.md). Đã rà thứ tự 13 slide, tổng thời lượng gợi ý 15 phút và tên chương theo đề cương. Giữ hướng dẫn nhóm bằng tiếng Việt.
+
+**Tin nhắn phân công.** Đã soạn bản ngắn để người dùng tự gửi vào nhóm, khớp bốn phần và thời lượng gợi ý trong tài liệu phân công. Đã đối chiếu liên kết kho riêng tư với `origin` trên máy. Chưa gửi tin nhắn hay kiểm tra quyền truy cập của từng thành viên.
+
+**Rà soát tài liệu.** Đã so sánh năm tệp Markdown với `c3c1715` trên `origin/main`. Các số liệu chính bổ sung cho slide 9–12 khớp các bảng CSV có sẵn. Đã sửa ghi chú slide 7 để làm rõ cách dùng ba cấu hình trùng điều kiện trong từng kịch bản và tránh tính chúng thành ba mẫu độc lập. Đã rút gọn ghi chú báo cáo, phân biệt tiêu đề đã lưu với nội dung còn chờ đối chiếu. Lần này chỉ chỉnh Markdown, chưa kiểm tra lại bản Word.
 
 **Bước tiếp theo.** Nhóm phân người theo thế mạnh, điều chỉnh thời lượng và tập trả lời câu phản biện trong từng phần. Chuẩn bị thêm ba hình minh họa lý thuyết ở mục 8, kiểm chứng nguồn trích dẫn và đối chiếu số liệu trong bản thảo. Giữ bản sao dữ liệu gốc trên máy để tra cứu từng luồng hoặc kiểm tra lại RT từ từng khoảng 100 ms khi cần.
 

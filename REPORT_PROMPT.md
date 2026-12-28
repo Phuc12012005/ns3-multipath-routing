@@ -2,7 +2,9 @@
 
 **Đánh giá hiệu năng định tuyến đa đường với ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3**
 
-Viết toàn bộ báo cáo bằng tiếng Việt theo [đề cương](REPORT_OUTLINE.md), khoảng 20–25 trang, gồm Tóm tắt, năm phần chính và Tài liệu tham khảo. Dùng tiếng Việt cho tiêu đề, nội dung, tên bảng, chú thích hình và nhãn biểu đồ. Giữ nguyên tên riêng, chữ viết tắt chuyên ngành, mã kịch bản, ký hiệu, đơn vị và nhan đề gốc của nguồn trích dẫn. Dùng văn phong khoa học, giải thích thuật ngữ khi xuất hiện lần đầu. Trình bày nguyên lý và công thức cần thiết. Không đưa mã nguồn, tên hàm, đường dẫn tệp, lệnh chạy hoặc quy trình làm việc với AI vào bài.
+**English report title** · Performance Evaluation of ECMP and WCMP Multipath Routing in Wired IP Networks Using ns-3
+
+Viết toàn bộ báo cáo bằng tiếng Anh theo [đề cương](REPORT_OUTLINE.md), khoảng 20–25 trang, gồm Tóm tắt, năm phần chính và Tài liệu tham khảo. Dùng tiếng Anh cho tiêu đề, nội dung, tên bảng, chú thích hình và nhãn biểu đồ. Giữ nguyên tên riêng, chữ viết tắt chuyên ngành, mã kịch bản, ký hiệu, đơn vị và nhan đề gốc của nguồn trích dẫn. Dùng văn phong khoa học, giải thích thuật ngữ khi xuất hiện lần đầu. Trình bày nguyên lý và công thức cần thiết. Không đưa mã nguồn, tên hàm, đường dẫn tệp, lệnh chạy hoặc quy trình làm việc với AI vào bài.
 
 > Trong mạng IP có dây, việc chọn định tuyến đơn đường, ECMP hay WCMP ảnh hưởng thế nào đến hiệu năng đầu cuối khi tải hoặc cấu hình đường đi thay đổi và đến khả năng phục hồi thông lượng sau sự cố liên kết?
 

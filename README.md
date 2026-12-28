@@ -6,9 +6,9 @@ Dự án đánh giá hiệu năng định tuyến đa đường (*multipath rout
 
 Cả ba cấu hình dùng Dijkstra để tìm tập đường ngắn nhất. Đối chứng đơn đường chọn tuyến có ID nhỏ nhất khi hòa chi phí. ECMP chia đều miền băm cho các tuyến đủ điều kiện, còn WCMP chia theo dung lượng nút thắt của mỗi tuyến. Mỗi luồng dùng một tuyến cho đến khi nguồn cập nhật tập đường.
 
-**Bộ dữ liệu để viết báo cáo tiếng Việt và làm slide đã đủ 28/28 cấu hình, 1.148 lượt.** Có thể mở trực tiếp trên GitHub mà không cần cài ns-3 hoặc Python.
+**Bộ dữ liệu để viết báo cáo tiếng Anh và làm slide đã đủ 28/28 cấu hình, 1.148 lượt.** Có thể mở trực tiếp trên GitHub mà không cần cài ns-3 hoặc Python.
 
-1. Đọc [đề cương](REPORT_OUTLINE.md), [hướng dẫn viết bằng tiếng Việt](REPORT_PROMPT.md) và [thiết kế thực nghiệm](PROJECT_CONTEXT.md).
+1. Đọc [đề cương](REPORT_OUTLINE.md), [hướng dẫn viết báo cáo](REPORT_PROMPT.md) và [thiết kế thực nghiệm](PROJECT_CONTEXT.md).
 2. Kiểm tra [độ phủ](analysis/main/coverage.csv), xem [so sánh ba phương pháp](analysis/main/compare.csv) rồi tra [7 bảng CSV](analysis/main/) theo [mục 3](#3-xem-kết-quả).
 3. Xem [phân công thuyết trình cho 4 thành viên](PHAN_CONG_THUYET_TRINH.md) và chọn hình trong [45 biểu đồ PNG](figures/main/flows-120/). Mục 3 dưới đây minh họa cách so sánh hiệu năng ở S3-H2 và giải thích kết quả bằng tỷ trọng lưu lượng. Ba hình minh họa lý thuyết ở mục 3.5 của đề cương do người viết chuẩn bị riêng.
 

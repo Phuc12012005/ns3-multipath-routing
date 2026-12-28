@@ -2,6 +2,10 @@
 
 **Đánh giá hiệu năng định tuyến đa đường với ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3**
 
+**English report title** · Performance Evaluation of ECMP and WCMP Multipath Routing in Wired IP Networks Using ns-3
+
+Đề cương dùng tiếng Việt để nhóm trao đổi. Bản nộp viết bằng tiếng Anh, gồm Abstract, I. Introduction, II. Background and Routing Methods, III. Simulation Setup, IV. Results and Discussion, V. Conclusion và References. Dùng tiếng Anh cho cả bảng, hình và chú thích.
+
 ## TÓM TẮT
 
 Viết sau cùng. Trong một đoạn, nêu bài toán đánh giá hiệu năng định tuyến đa đường, hai phương pháp ECMP và WCMP, đối chứng đơn đường và điều kiện mô phỏng. Chọn kết quả đầu cuối tiêu biểu và một nhận xét về phục hồi sau lỗi. Gắn mỗi số đo với điều kiện đo và giới hạn kết luận.
