@@ -1,14 +1,16 @@
-# Đánh giá khả năng cân bằng tải của ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
+# Đánh giá hiệu năng định tuyến đa đường với ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
 
-> Trong mạng IP có dây với các đường đi cùng chi phí nhưng khác dung lượng, ECMP và WCMP khác nhau thế nào về khả năng cân bằng tải, hiệu năng truyền tải và cách phân phối lại lưu lượng khi một liên kết gặp sự cố?
+> Trong mạng IP có dây, việc chọn định tuyến đơn đường, ECMP hay WCMP ảnh hưởng thế nào đến hiệu năng đầu cuối khi tải hoặc cấu hình đường đi thay đổi và đến khả năng phục hồi thông lượng sau sự cố liên kết?
 
-Dự án so sánh hai cách gán luồng trên cùng tập đường ngắn nhất. ECMP chia đều miền băm, còn WCMP chia theo dung lượng từng đường. Dijkstra đơn đường làm đối chứng. Mục tiêu cân bằng tải là để tỷ số giữa tải được phân và dung lượng xấp xỉ nhau trên các đường.
+Dự án đánh giá hiệu năng định tuyến đa đường (*multipath routing*) qua thông lượng IP, độ trễ, tỷ lệ giao gói (PDR), jitter và khả năng phục hồi thông lượng sau lỗi. Phân bố lưu lượng và mức sử dụng liên kết giúp giải thích chênh lệch hiệu năng.
+
+Cả ba cấu hình dùng Dijkstra để tìm tập đường ngắn nhất. Đối chứng đơn đường chọn tuyến có ID nhỏ nhất khi hòa chi phí. ECMP chia đều miền băm cho các tuyến đủ điều kiện, còn WCMP chia theo dung lượng nút thắt của mỗi tuyến. Mỗi luồng dùng một tuyến cho đến khi nguồn cập nhật tập đường.
 
 **Bộ dữ liệu để viết báo cáo tiếng Việt và làm slide đã đủ 28/28 cấu hình, 1.148 lượt.** Có thể mở trực tiếp trên GitHub mà không cần cài ns-3 hoặc Python.
 
 1. Đọc [đề cương](REPORT_OUTLINE.md), [hướng dẫn viết bằng tiếng Việt](REPORT_PROMPT.md) và [thiết kế thực nghiệm](PROJECT_CONTEXT.md).
 2. Kiểm tra [độ phủ](analysis/main/coverage.csv), xem [so sánh ba phương pháp](analysis/main/compare.csv) rồi tra [7 bảng CSV](analysis/main/) theo [mục 3](#3-xem-kết-quả).
-3. Chọn hình trong [45 biểu đồ PNG](figures/main/flows-120/). Khi viết phần trọng tâm S3, xem thêm bảng tỷ trọng lý tưởng và thực đo ở mục 3. Ba hình minh họa lý thuyết ở mục 3.5 của đề cương do người viết chuẩn bị riêng.
+3. Xem [phân công thuyết trình cho 4 thành viên](PHAN_CONG_THUYET_TRINH.md) và chọn hình trong [45 biểu đồ PNG](figures/main/flows-120/). Mục 3 dưới đây minh họa cách so sánh hiệu năng ở S3-H2 và giải thích kết quả bằng tỷ trọng lưu lượng. Ba hình minh họa lý thuyết ở mục 3.5 của đề cương do người viết chuẩn bị riêng.
 
 ## 1. Chuẩn bị khi muốn tái lập thí nghiệm
 
@@ -58,8 +60,8 @@ Mỗi lệnh chạy một kịch bản rồi gọi Python để kiểm tra và t
 |---|---|---:|---:|
 | S1 | Tải 5–70 Mbps, bước 5 Mbps trên 3 đường 10/20/30 Mbps | 14 | 574 |
 | S2 | Thay đổi số đường (2–5) và dung lượng từng nhánh, giữ tải 45 Mbps và tổng dung lượng 60 Mbps | 4 | 164 |
-| **S3** | **Trọng tâm** · Chênh lệch dung lượng H0–H4 ở tải 45 Mbps và phép thử riêng H2-delay | 6 | 246 |
-| S4 | Phân phối lại tải ở 8, 15, 30 và 45 Mbps. Lỗi lúc 50 s, thông báo lúc 50,1 s | 4 | 164 |
+| S3 | Thay đổi mức chênh lệch dung lượng H0–H4 ở tải 45 Mbps và phép thử riêng H2-delay | 6 | 246 |
+| S4 | Chuyển tuyến và phục hồi thông lượng ở 8, 15, 30 và 45 Mbps. Lỗi lúc 50 s, thông báo lúc 50,1 s | 4 | 164 |
 | **Tổng** | | **28** | **1.148** |
 
 Mỗi cấu hình có 120 luồng UDP. Chương trình dựng lại mạng cho từng lượt. Dijkstra tất định chạy một lần. ECMP và WCMP chạy 20 cặp, cùng seed trong mỗi cặp, lần lượt từ 1 đến 20. Mỗi lượt mô phỏng 100 giây mạng. Thời gian thực tùy máy.
@@ -107,12 +109,25 @@ Lệnh đầu kiểm tra số lượt. Mỗi cấu hình cần có Dijkstra = 1,
 
 | Kịch bản | Cách đọc |
 |---|---|
-| S1 | Tìm mức tải đầu tiên quan sát thấy mất gói và thông lượng IP cao nhất đo được. Đối chiếu MLU với PDR, độ trễ và jitter. |
-| S2 | Đọc JFI, PTD và MLU cùng bảng dung lượng từng nhánh ở mục 7 của [tài liệu dự án](PROJECT_CONTEXT.md). Số đường và dung lượng từng nhánh thay đổi đồng thời. |
-| S3 | Kiểm tra ánh xạ ECMP và WCMP ở H0 với cùng seed. So sánh H1–H4. Phân tích H2-delay riêng với H2. |
-| S4 | Đọc PTD trong `distribution.csv`, JFI, MLU và PDR trong `phase_metrics.csv` theo ba pha. Dùng `timeline.csv` để xem thông lượng quanh sự cố. |
+| S1 · RQ1 | So sánh thông lượng IP, trễ, PDR và jitter theo tải với đối chứng đơn đường. Tìm mức tải đầu tiên quan sát thấy mất gói và thông lượng IP cao nhất đo được. |
+| S2 · RQ2 | So sánh bốn chỉ số đầu cuối trong từng cấu hình. Dùng PTD, JFI và MLU để giải thích. Số đường và dung lượng từng nhánh thay đổi đồng thời. |
+| S3 · RQ2 | Đối chiếu hiệu năng H0–H4 với cách chọn tuyến. Xem xác nhận ánh xạ luồng H0 ở mục 11 của [tài liệu dự án](PROJECT_CONTEXT.md). So sánh riêng H2-delay với H2. |
+| S4 · RQ3 | Đọc thông lượng trong `timeline.csv`, PDR theo pha trong `phase_metrics.csv`, RT và số lượt từng trạng thái trong `metrics.csv`. Dùng PTD, JFI và MLU theo pha để giải thích. |
 
-**Biểu đồ trọng tâm S3-H2.** Với ba nhánh 10/20/30 Mbps, tỷ trọng dung lượng lý tưởng lần lượt là 16,67%, 33,33% và 50,00%. Để so sánh với PTD đo được, lấy `share_pct` trong `distribution.csv` theo `scenario=S3`, `config_id=H2`, `phase=all` và `flows=120`, rồi đối chiếu theo `path_id` và `algorithm`. Biểu đồ PTD mặc định chỉ có các phương pháp đã mô phỏng. Khi trình bày báo cáo, thêm cột lý tưởng cạnh hai cột ECMP và WCMP hoặc dùng bảng dưới đây. Các giá trị thực đo là trung bình 20 lượt mỗi phương pháp, làm tròn đến hai chữ số thập phân.
+### Ví dụ S3-H2 · Hiệu năng thay đổi thế nào khi dùng nhiều đường?
+
+Ba đường có dung lượng 10/20/30 Mbps và tổng tải ứng dụng là 45 Mbps. Bảng dưới lấy từ [bảng chỉ số](analysis/main/metrics.csv). Đối chứng đơn đường chọn P1 và chạy một lượt. ECMP và WCMP mỗi phương pháp chạy 20 lượt. Dấu ± biểu thị nửa độ rộng khoảng tin cậy 95% của trung bình từng phương pháp.
+
+| Chỉ số | Đơn đường | ECMP | WCMP |
+|---|---:|---:|---:|
+| Thông lượng IP (Mbps) | 9,99 | 40,54 ± 1,06 | 46,09 ± 0,20 |
+| Độ trễ trung bình (ms) | 101,71 | 37,22 ± 0,56 | 19,25 ± 3,02 |
+| PDR (%) | 21,61 | 87,69 ± 2,30 | 99,70 ± 0,43 |
+| Jitter (ms) | 0,136 | 0,040 ± 0,001 | 0,006 ± 0,007 |
+
+Ở H2, hai phương pháp đa đường đều đạt thông lượng và PDR cao hơn, đồng thời có độ trễ và jitter thấp hơn đối chứng chọn P1. Tại S1 với tải 70 Mbps, WCMP vẫn đạt thông lượng cao hơn ECMP nhưng độ trễ cũng cao hơn. Vì vậy cần nêu điều kiện tải khi so sánh. Thông lượng IP tính cả tiêu đề IP và UDP nên có thể cao hơn tốc độ dữ liệu ứng dụng. Các khoảng tin cậy đối xứng theo t Student có thể vượt giới hạn vật lý của PDR hoặc jitter. Đây là khoảng ước lượng cho trung bình, không phải khoảng giá trị đo được.
+
+**Giải thích kết quả H2 bằng phân bố lưu lượng.** Với ba nhánh 10/20/30 Mbps, tỷ trọng dung lượng lý tưởng lần lượt là 16,67%, 33,33% và 50,00%. Để so sánh với PTD đo được, lấy `share_pct` trong `distribution.csv` theo `scenario=S3`, `config_id=H2`, `phase=all` và `flows=120`, rồi đối chiếu theo `path_id` và `algorithm`. Biểu đồ PTD mặc định chỉ có các phương pháp đã mô phỏng. Khi trình bày báo cáo, thêm cột lý tưởng cạnh hai cột ECMP và WCMP hoặc dùng bảng dưới đây. Các giá trị thực đo là trung bình 20 lượt mỗi phương pháp, làm tròn đến hai chữ số thập phân.
 
 | Đường | Tỷ trọng dung lượng lý tưởng | PTD của ECMP | PTD của WCMP |
 |---|---:|---:|---:|
@@ -120,7 +135,9 @@ Lệnh đầu kiểm tra số lượt. Mỗi cấu hình cần có Dijkstra = 1,
 | P2 | 33,33% | 33,04% | 33,21% |
 | P3 | 50,00% | 33,04% | 49,83% |
 
-**Ba pha S4.** Trước lỗi (`pre`), cả ba đường hoạt động. Trong 100 ms chờ thông báo (`gap`), nguồn vẫn dùng ánh xạ cũ. Từ 50,1 s (`post`), nguồn phải ngừng phân byte mới cho P1. Biểu đồ PTD mặc định thể hiện `pre` và `post`. Đọc thêm `gap` từ bảng. Chỉ các lượt `recovered` được tính vào RT trung bình. Báo cáo riêng số lượt `timeout`, `uninterrupted` và `no_baseline`. Xem quy ước ở mục 6 của [tài liệu dự án](PROJECT_CONTEXT.md).
+### Chuyển tuyến và phục hồi thông lượng ở S4
+
+**Ba pha S4.** Trước lỗi (`pre`), cả ba đường hoạt động. Trong 100 ms chờ thông báo (`gap`), nguồn vẫn dùng ánh xạ cũ. Từ 50,1 s (`post`), nguồn phải ngừng phân byte mới cho P1. Biểu đồ PTD mặc định thể hiện `pre` và `post`. Đọc thêm `gap` từ bảng. Chỉ các lượt `recovered` được tính vào RT trung bình. Báo cáo riêng số lượt `timeout`, `uninterrupted` và `no_baseline`. Xem quy ước ở mục 6 của [tài liệu dự án](PROJECT_CONTEXT.md). Đọc RT cùng thông lượng trước lỗi và PDR sau cập nhật vì mỗi lượt dùng ngưỡng phục hồi riêng.
 
 ## 4. Tiếp tục hoặc chạy lại
 

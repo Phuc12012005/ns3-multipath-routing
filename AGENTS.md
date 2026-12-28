@@ -1,5 +1,9 @@
 # Ngữ cảnh dự án
 
+**Đề tài** · Đánh giá hiệu năng định tuyến đa đường với ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
+
+Đánh giá hiệu năng truyền dữ liệu đầu cuối và khả năng phục hồi thông lượng. Dùng phân bố lưu lượng và mức sử dụng liên kết để giải thích kết quả. Cả ba cấu hình dùng Dijkstra để xác định tập đường ngắn nhất. Cấu hình đơn đường là đối chứng cho ECMP và WCMP theo luồng.
+
 Đọc [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) trước khi tiếp tục công việc. Xem trạng thái phê duyệt và các điểm còn mở ở mục 1.
 
 Khi hướng dẫn kiểm tra từ đầu, đi theo thứ tự môi trường ns-3 và Python, mạng 8 nút với 3 đường đi, Dijkstra đơn đường và 4 chỉ số FlowMonitor (Throughput, Delay, PDR, Jitter), sau đó ECMP và WCMP theo hướng A.

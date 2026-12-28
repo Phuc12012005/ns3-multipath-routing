@@ -1,20 +1,24 @@
-# PROJECT_CONTEXT — Đánh giá khả năng cân bằng tải của ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
+# PROJECT_CONTEXT — Đánh giá hiệu năng định tuyến đa đường với ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
 
 ## 1. Mục tiêu và trạng thái
 
 Theo [AGENTS.md](AGENTS.md), trợ lý cập nhật tài liệu này ngay sau mỗi việc hoàn thành. Với công việc lập trình, trợ lý viết mã và hướng dẫn bằng tiếng Việt, người dùng tự biên dịch, chạy thử và gửi đầu ra để trợ lý kiểm tra. Đã cập nhật quy trình này trong AGENTS.md theo yêu cầu người dùng.
 
-**Tên đề tài đã chốt**: Đánh giá khả năng cân bằng tải của ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
+**Tên đề tài chính thức** · Đánh giá hiệu năng định tuyến đa đường với ECMP và WCMP trong mạng IP có dây bằng mô phỏng ns-3
+
+**Phạm vi đánh giá.** Đề tài đo hiệu năng truyền dữ liệu của mạng khi dùng các phương pháp định tuyến khác nhau. Nhóm so sánh ECMP và WCMP theo luồng với đối chứng đơn đường. Các phép đo phản ánh chất lượng truyền tải và khả năng phục hồi thông lượng. Chi phí tính toán của thuật toán và thời gian hội tụ giao thức nằm ngoài phạm vi.
 
 ### Mục tiêu
 
 **Câu hỏi nghiên cứu**
 
-> Trong mạng IP có dây với các đường đi cùng chi phí nhưng khác dung lượng, ECMP và WCMP khác nhau thế nào về khả năng cân bằng tải, hiệu năng truyền tải và cách phân phối lại lưu lượng khi một liên kết gặp sự cố?
+> Trong mạng IP có dây, việc chọn định tuyến đơn đường, ECMP hay WCMP ảnh hưởng thế nào đến hiệu năng đầu cuối khi tải hoặc cấu hình đường đi thay đổi và đến khả năng phục hồi thông lượng sau sự cố liên kết?
 
-1. Đánh giá mức phân tải tương xứng với dung lượng từng đường.
-2. Xác định tác động của phân phối tải lên hiệu năng đầu cuối.
-3. So sánh cách phân phối lại tải và khả năng phục hồi lưu lượng khi một liên kết gặp sự cố.
+| Câu hỏi nghiên cứu | Kịch bản | Cách đánh giá |
+|---|---|---|
+| **RQ1** · Khi tải tăng, thông lượng IP, độ trễ, PDR và jitter của ECMP và WCMP thay đổi thế nào so với định tuyến đơn đường? | S1 | So sánh bốn chỉ số đầu cuối theo tải, xác định mức đầu tiên quan sát thấy mất gói. |
+| **RQ2** · Khi cấu hình đường đi thay đổi, hiệu năng của ECMP và WCMP khác nhau ra sao và cách chọn tuyến theo luồng giải thích được gì? | S2, S3 | So sánh cùng bốn chỉ số trong từng cấu hình, dùng PTD, JFI và MLU để giải thích. |
+| **RQ3** · Sau sự cố liên kết, mỗi phương pháp chuyển tuyến và phục hồi thông lượng như thế nào? | S4 | Đọc thông lượng theo thời gian, PDR theo pha, RT và số lượt theo trạng thái. Kiểm tra tuyến sau thông báo lỗi. |
 
 - Ngôn ngữ mô phỏng: C++; phân tích dữ liệu: Python.
 - Mô hình đã duyệt là mạng IP có dây với liên kết point-to-point.
@@ -24,7 +28,7 @@ Theo [AGENTS.md](AGENTS.md), trợ lý cập nhật tài liệu này ngay sau m�
 
 ### Trạng thái phê duyệt
 
-- Đã chốt hướng A. Nhóm so sánh các thuật toán chọn đường và phân phối tải có sẵn theo hiệu năng truyền tải, cân bằng tải và khả năng phục hồi lưu lượng sau lỗi. Mô phỏng OSPF/BGP và đo thời gian hội tụ giao thức nằm ngoài phạm vi hiện tại. Đề tài không yêu cầu sáng tạo hay cải tiến thuật toán.
+- Đã chốt hướng A và tên đề tài trên cho toàn bộ dự án, báo cáo và bài thuyết trình. Nhóm đánh giá các phương pháp định tuyến đa đường (multipath routing) có sẵn bằng mô phỏng ns-3. Không yêu cầu đề xuất thuật toán mới hay mô phỏng OSPF/BGP.
 - Đã duyệt kế hoạch, gồm công cụ, cấu hình ban đầu, ECMP theo luồng, 8 tiêu chí, 4 kịch bản và lộ trình.
 - Đã duyệt quy ước xác định thời điểm phục hồi ở mục 6.
 - So sánh ECMP và WCMP theo luồng, dùng Dijkstra đơn đường làm đối chứng. Chỉ xét S1–S4 với 120 luồng UDP cùng tốc độ, chi phí 1 mỗi liên kết và độ trễ thông báo lỗi 100 ms ở S4. Giữ nguyên 28 cấu hình, 8 chỉ số và cách tổng hợp hiện có.
@@ -87,13 +91,15 @@ source ~/ns3-env/bin/activate
 python3 -m pip install -r requirements.txt
 ```
 
-## 3. Hai phương pháp cân bằng tải và đối chứng đơn đường
+## 3. Định tuyến đa đường và đối chứng đơn đường
 
-| Thuật toán | Vai trò |
+Cả ba cấu hình dùng Dijkstra từ đích D để tính khoảng cách ngắn nhất và xác định các nhánh đủ điều kiện tại nguồn S. Chúng khác nhau ở bước chọn tuyến cho từng luồng. Trong bảng kết quả, nhãn `Dijkstra` chỉ cấu hình đơn đường.
+
+| Cấu hình | Quy tắc chọn tuyến tại S |
 |---|---|
-| Dijkstra single-path | Chọn một đường ngắn nhất; đối chứng đơn đường |
-| ECMP | Phân phối các flow qua các đường có chi phí bằng nhau |
-| WCMP theo luồng | Phân phối luồng theo trọng số dung lượng đường đi. Ở S3-H2, tỷ lệ mục tiêu là 1:2:3. |
+| Dijkstra đơn đường | Chọn đường có ID nhỏ nhất trong tập đường ngắn nhất cho mọi luồng. |
+| ECMP | Chia đều miền băm cho các đường ngắn nhất. |
+| WCMP | Chia miền băm theo dung lượng nút thắt từng đường. Ở S3-H2, tỷ lệ là 1:2:3. |
 
 **Định nghĩa cân bằng tải.** Với tốc độ lưu lượng được phân vào nhánh $i$ là $L_i$ và dung lượng nút thắt là $C_i$, tải cân bằng khi các tỷ số $L_i/C_i$ xấp xỉ nhau. Trọng số không tự thay đổi theo mức nghẽn. Hai phương pháp chia lại miền băm khi nguồn cập nhật tập đường khả dụng.
 
@@ -101,7 +107,7 @@ python3 -m pip install -r requirements.txt
 
 Dùng WCMP (Weighted Cost Multipath) có sẵn trong tài liệu nghiên cứu. Cách gán trọng số dưới đây dành cho topology các nhánh độc lập của nhóm.
 
-- Gán cost 1 cho mỗi link đang hoạt động. Dijkstra chọn đường ít hop nhất, phá hòa theo ID đường nhỏ nhất. ECMP và WCMP dùng toàn bộ đường ngắn nhất còn hoạt động, sắp theo ID.
+- Mỗi liên kết đang hoạt động có chi phí 1. Tập đường ngắn nhất gồm các đường còn hoạt động có ít chặng nhất, sắp theo ID tăng dần.
 - Tại S, dùng cùng hàm hash 5-tuple và cùng seed cho hai thuật toán đa đường. Chuẩn hóa hash về [0,1), chọn đường theo khoảng trọng số tích lũy. ECMP dùng trọng số bằng nhau. WCMP dùng dung lượng nhỏ nhất trên mỗi nhánh, chia cho tổng dung lượng các nhánh đủ điều kiện.
 - Đổi seed của hash giữa 20 run độc lập và ghép cặp cùng seed giữa ECMP và WCMP. Khi dung lượng bằng nhau, ánh xạ từng flow phải trùng nhau.
 - Khi S nhận thông báo lỗi ở S4, Dijkstra chọn lại đường, ECMP và WCMP tính lại các khoảng hash trên tập đường còn hoạt động. Giữ nguyên seed trong suốt run.
@@ -144,7 +150,7 @@ Tổng tải được chia đều cho 120 luồng UDP trong cả bốn kịch b�
 
 ## 6. Bộ 8 tiêu chí đánh giá
 
-Ưu tiên JFI, PTD và MLU để đánh giá cân bằng tải. Đối chiếu với Throughput, Delay, PDR và Jitter để xác định tác động đến đầu cuối. RT bổ sung cho phân tích tái phân phối ở S4.
+So sánh thông lượng IP, độ trễ, PDR và jitter của ba cấu hình trước. Dùng PTD, JFI và MLU để giải thích vai trò của cách chọn tuyến và vị trí nghẽn. Khi có sự cố, đánh giá khả năng phục hồi bằng thông lượng theo thời gian, PDR sau cập nhật, RT và số lượt theo từng trạng thái.
 
 | Metric | Ý nghĩa | Đơn vị | Công cụ |
 |---|---|---|---|
@@ -180,7 +186,7 @@ Với tập flow dữ liệu mục tiêu F, khoảng đo chung T (giây):
 4. Nếu hết mô phỏng mà chưa phục hồi, ghi RT là N/A và trạng thái timeout. Ghi nhận riêng trường hợp không có gián đoạn. Nếu mốc tham chiếu bằng 0, ghi RT là N/A.
 
 
-Mẫu số bằng 0: ghi N/A thay vì tự gán kết quả. Throughput cao, PDR cao, delay/jitter thấp là mong muốn; JFI gần 1 phù hợp mục tiêu cân bằng; PTD phù hợp dung lượng và chính sách; MLU thấp với cùng tải phục vụ; RT thấp.
+Khi mẫu số bằng 0, ghi N/A. So sánh thông lượng và PDR cùng độ trễ và jitter để nhận diện các đánh đổi. JFI gần 1 cho biết tỷ lệ tải trên dung lượng giữa các đường gần nhau. Đối chiếu PTD với dung lượng từng nhánh và đọc MLU ở cùng tải phục vụ. Đánh giá RT cùng số lượt phục hồi và thông lượng trước, sau lỗi.
 
 ### Thu thập bằng FlowMonitor
 
@@ -218,11 +224,11 @@ Giữ tải 45 Mbps, tổng dung lượng 60 Mbps và tỷ lệ lớn nhất/nh�
 | 4 | 10 | 7,5/12,5/17,5/22,5 |
 | 5 | 12 | 6/9/12/15/18 |
 
-So sánh JFI, PTD và MLU cùng thông lượng và PDR. Mỗi cấu hình thay đổi cả số đường và dung lượng từng nhánh. Không quy toàn bộ khác biệt cho riêng số đường.
+So sánh thông lượng, độ trễ, PDR và jitter trong từng cấu hình. Dùng PTD, JFI và MLU để giải thích khác biệt giữa các phương pháp. Số đường và dung lượng từng nhánh thay đổi đồng thời nên chưa tách được ảnh hưởng riêng của số đường.
 
 ### S3 — Bandwidth Heterogeneity Variation
 
-**Thí nghiệm trọng tâm.** Giữ 3 đường, tổng dung lượng 60 Mbps và tải 45 Mbps. So sánh PTD thực đo với tỷ trọng dung lượng lý tưởng $100C_i/\sum_j C_j$ (%). Đọc JFI chuẩn hóa và MLU cùng thông lượng và PDR để đánh giá tác động lên hiệu năng đầu cuối.
+**Thí nghiệm trọng tâm của RQ2.** Giữ 3 đường, tổng dung lượng 60 Mbps và tải 45 Mbps. So sánh thông lượng, độ trễ, PDR và jitter của ba cấu hình định tuyến khi thay đổi chênh lệch dung lượng. Giải thích kết quả bằng PTD thực đo so với tỷ trọng dung lượng lý tưởng $100C_i/\sum_j C_j$ (%), JFI chuẩn hóa và MLU.
 
 | Cấu hình | P1 | P2 | P3 | Max/Min |
 |---|---:|---:|---:|---:|
@@ -236,7 +242,7 @@ So sánh JFI, PTD và MLU cùng thông lượng và PDR. Mỗi cấu hình thay 
 - H0 là đối chứng để kiểm tra ánh xạ ECMP và WCMP trùng nhau. Ở H2, tải kỳ vọng tại S là 15/15/15 Mbps với ECMP và 7,5/15/22,5 Mbps với WCMP. Đo PTD trước khi mất gói và tính JFI trên tải phân vào từng nhánh chia cho dung lượng.
 - Thử nghiệm bổ sung H2-delay dùng delay 5/10/15 ms mỗi link lần lượt trên P1/P2/P3. So với H2 để đánh giá Throughput, Delay và Jitter. Tách kết quả khỏi chuỗi H0–H4.
 
-### S4 — Load Redistribution under Link Failure
+### S4 — Chuyển tuyến và phục hồi thông lượng sau sự cố liên kết
 
 Dùng 3 path 10/10/30 Mbps, chạy 100 s. Vô hiệu hóa hai chiều link R1–R2 của P1 tại t = 50 s và giữ lỗi đến cuối run. Mô phỏng thông báo lỗi tới S sau 100 ms (t = 50,1 s) cho cả ba thuật toán. Không cập nhật tuyến sớm. Kiểm tra link lỗi ngừng truyền và S ngừng gán flow cho P1 sau thông báo.
 
@@ -264,7 +270,7 @@ Ba hình minh họa dự kiến gồm sơ đồ mạng 8 nút, cách chia miền
 | S4 | Tổng tải | RT, PDR, MLU | Cột nhóm |
 | S4 | Path ID | PTD trước lỗi và sau thông báo theo mức tải | Cột nhóm |
 
-**Bổ sung khi viết báo cáo.** Biểu đồ PTD mặc định của S3 chưa có cột lý tưởng. Với H2, dùng mốc ở mục 7 và hai cột PTD thực đo từ `distribution.csv` (pha `all`, cột `share_pct`). Với S4, đọc thêm pha `gap` từ `distribution.csv` và `phase_metrics.csv` để bổ sung cho hình trước và sau thông báo. Không cần chạy lại mô phỏng.
+**Bổ sung khi viết báo cáo.** Trình bày bốn chỉ số đầu cuối của S2 và S3 bằng bảng từ `compare.csv` và `metrics.csv` khi thiếu biểu đồ độ trễ hoặc jitter. Biểu đồ PTD mặc định của S3 chưa có cột lý tưởng. Với H2, dùng mốc ở mục 7 và hai cột PTD thực đo từ `distribution.csv` (pha `all`, cột `share_pct`). Với S4, đọc thêm pha `gap` từ `distribution.csv` và `phase_metrics.csv` để bổ sung cho hình trước và sau thông báo. Không cần chạy lại mô phỏng.
 
 So sánh ECMP và WCMP cùng điều kiện, dùng Dijkstra đơn đường làm đối chứng. Thêm khoảng tin cậy 95% cho các run độc lập, không tạo khoảng tin cậy giả cho kết quả tất định. Ghi số run timeout và không gián đoạn bên cạnh RT, không thay timeout bằng 0.
 
@@ -370,13 +376,13 @@ Khi viết phần IV, chọn hình và số liệu trả lời RQ1–RQ3, ghi đ
 
 ### Đề cương báo cáo đồ án môn học
 
-Người dùng đã chốt phương án 1. Đã đồng bộ tên đề tài ở mục 1, README, đề cương và hướng dẫn viết báo cáo. ECMP và WCMP là hai phương pháp cân bằng tải được so sánh, Dijkstra đơn đường là đối chứng. Thiết kế S1–S4 giữ nguyên.
+**Phạm vi của đề cương.** Dùng tên và câu hỏi nghiên cứu ở mục 1 cho báo cáo và bài thuyết trình. Đánh giá ECMP và WCMP theo luồng với đối chứng đơn đường, giữ nguyên thiết kế S1–S4.
 
-**Rà soát phương pháp theo tên đề tài.** Đã đối chiếu thiết kế với mã chọn đường, kịch bản, phép đo và tổng hợp Python. Thiết kế phù hợp để so sánh ECMP với WCMP theo dung lượng tĩnh trên các nhánh độc lập, với 120 luồng UDP cùng tốc độ. S3 trả lời trực tiếp câu hỏi về cân bằng tải. Đọc JFI chuẩn hóa và PTD cùng MLU, thông lượng và PDR. S1 ở 45 Mbps, S2 với 3 đường và S3-H2 trùng điều kiện, có thể dùng để kiểm tra chéo theo seed, không gộp thành ba mẫu độc lập.
+**Rà soát phương pháp theo tên đề tài.** Đã đối chiếu thiết kế với mã chọn đường, kịch bản, phép đo và tổng hợp Python. Thiết kế phù hợp để so sánh ECMP với WCMP theo dung lượng tĩnh trên các nhánh độc lập, với 120 luồng UDP cùng tốc độ. S3 cho biết hiệu năng của ba cấu hình định tuyến khi dung lượng các đường thay đổi. Phân bố byte và mức bận liên kết giúp giải thích chênh lệch hiệu năng. S1 ở 45 Mbps, S2 với 3 đường và S3-H2 trùng điều kiện, có thể dùng để kiểm tra chéo theo seed, không gộp thành ba mẫu độc lập.
 
-**Đối chiếu ba mục tiêu với phép đo.** Đã đọc lại thiết kế, mã C++ và cách tổng hợp Python. S3 kiểm tra mức phân tải theo dung lượng và S1 cho biết khi nào khác biệt này đi kèm thay đổi hiệu năng. S2 chỉ so sánh từng cấu hình. S4 trả lời về tỷ trọng byte được phân tại nguồn và phục hồi thông lượng khi lỗi liên kết giữa P1 với thông báo cố định 100 ms. PTD theo pha không cho biết từng luồng đổi từ đường nào sang đường nào. Nếu cần nêu điều đó, đối chiếu `mapping.csv` theo cùng luồng và lượt. Không suy ra tốc độ hội tụ giao thức. Ở S4 tải 45 Mbps, PTD trung bình sau thông báo trên P2/P3 là 50,17%/49,83% với ECMP và 25,58%/74,42% với WCMP. Đây là số đọc từ `distribution.csv`, cần diễn giải cùng PDR và mốc RT ở trên. Chưa thay đổi câu hỏi, thiết kế hay mã.
+**Đối chiếu ba mục tiêu với phép đo.** Đã đọc lại thiết kế, mã C++ và cách tổng hợp Python. S1 so sánh hiệu năng theo tải (RQ1). S2 và S3 đánh giá ảnh hưởng của cấu hình đường và mức chênh lệch dung lượng (RQ2). S4 đo khả năng phục hồi thông lượng sau khi ngắt liên kết trên P1 với độ trễ thông báo cố định 100 ms (RQ3). PTD theo pha không cho biết từng luồng đổi từ đường nào sang đường nào. Nếu cần nêu điều đó, đối chiếu `mapping.csv` theo cùng luồng và lượt. Không suy ra tốc độ hội tụ giao thức. Ở S4 tải 45 Mbps, PTD trung bình sau thông báo trên P2/P3 là 50,17%/49,83% với ECMP và 25,58%/74,42% với WCMP. Đây là số đọc từ `distribution.csv`, cần diễn giải cùng PDR và mốc RT ở trên.
 
-**Điều chỉnh đã chốt.** Đã cập nhật [đề cương](REPORT_OUTLINE.md) theo câu hỏi nghiên cứu ở mục 1, tách rõ 7 mục phương pháp và ưu tiên JFI, PTD, MLU. Đã đối chiếu 4 kịch bản với thiết kế hiện có. S2 xét cấu hình đường, S3 là trọng tâm, S4 xét phân phối lại tải qua ba giai đoạn. Không bổ sung thí nghiệm thay đổi số luồng hay phần phân tích thống kê riêng. Chưa sửa mã hay chạy mô phỏng.
+**Cấu trúc báo cáo.** [Đề cương](REPORT_OUTLINE.md) gồm năm phần chính. Mục II phân biệt tìm đường và chọn tuyến cho luồng. Mục III nêu các phép đo. Mục IV so sánh hiệu năng theo S1–S4, sau đó tổng hợp theo RQ1–RQ3. Không bổ sung thí nghiệm thay đổi số luồng hay phần phân tích thống kê riêng.
 
 Đã xóa tệp bản thảo báo cáo theo yêu cầu và gỡ các liên kết đến tệp này trong đề cương và tài liệu dự án. Ba hình minh họa trong đề cương là nội dung dự kiến.
 
@@ -396,7 +402,13 @@ Người dùng đã chốt phương án 1. Đã đồng bộ tên đề tài ở
 
 **Đồng bộ ghi chú phân tích.** Đã đẩy [commit db2389a](https://github.com/Phuc12012005/ns3-multipath-routing/commit/db2389a82bc401d40c8ff5de4aacdcf9ce1126b0) lên `origin/main`. Đã xác nhận mã commit tại máy và trên GitHub trùng nhau, kiểm tra khoảng trắng không báo lỗi. Thay đổi chỉ gồm ghi chú phân tích S1–S4 và đánh giá hướng dẫn viết trong tài liệu này. Giữ nguyên prompt, đề cương và quy tắc bỏ qua dữ liệu thô.
 
-**Bước tiếp theo.** Người viết có thể dùng bộ trên GitHub để viết báo cáo tiếng Việt và làm slide. Chuẩn bị thêm ba hình minh họa lý thuyết ở mục 8, kiểm chứng nguồn trích dẫn và đối chiếu số liệu trong bản thảo. Giữ bản sao dữ liệu gốc trên máy để tra cứu từng luồng hoặc kiểm tra lại RT từ từng khoảng 100 ms khi cần.
+**Phân công học và thuyết trình.** Đã chỉnh [hướng dẫn cho 4 thành viên](PHAN_CONG_THUYET_TRINH.md) theo yêu cầu mỗi người phụ trách một phần riêng, từ chuẩn bị slide đến trình bày và phản biện. TV1 giới thiệu bài toán (vừa sức, slide 1–2), TV2 giải thích Dijkstra, ECMP, WCMP bằng ví dụ lý thuyết (khó nhì, slide 3–5), TV3 trình bày thiết lập mô phỏng, bốn kịch bản và cách đo (vừa sức, slide 6–8), TV4 phân tích kết quả S1–S4 và kết luận (khó nhất, slide 9–13). Đã đối chiếu phạm vi với đề cương, tách ví dụ lý thuyết khỏi số đo và giữ các kết quả đã kiểm tra ở mục 11. Chỉ sửa Markdown, không chạy chương trình. Phương án 13 slide trong 15 phút là gợi ý. Chưa chốt tên người nói hoặc tạo slide.
+
+**Điều chỉnh trọng tâm bài nói.** Đã cập nhật [phân công](PHAN_CONG_THUYET_TRINH.md) theo định hướng ở mục 1, giữ bốn phần độc lập và mức độ khó. Đã đọc `routing.h` để xác nhận cả ba cấu hình cùng dùng Dijkstra tìm tập đường ngắn nhất, sau đó chọn tuyến khác nhau. Đã đối chiếu bốn chỉ số đầu cuối S3-H2 trên slide 11 với `analysis/main/compare.csv`. Chỉ sửa tài liệu, không chạy lại chương trình.
+
+**Đổi tên đề tài.** Đã đưa tên chính thức vào cả sáu tệp Markdown, sửa câu hỏi ở mục 1, làm rõ vai trò của Dijkstra và ưu tiên hiệu năng đầu cuối ở mục 3, 6–8. Đã đối chiếu với quy tắc chọn đường và các chỉ số S3-H2 trong bảng có sẵn. Đã đồng bộ đề cương và hướng dẫn viết báo cáo. Mục 3.4.1 trình bày hiệu năng đầu cuối, mục 3.4.2 giải thích phân bố lưu lượng và sử dụng liên kết, mục 3.4.3 đo phục hồi. Đã sửa tham chiếu công thức thông lượng và ghép RQ1 với S1, RQ2 với S2–S3, RQ3 với S4. Đã bổ sung bảng H2 vào README, đối chiếu trung bình và nửa độ rộng khoảng tin cậy 95% với `metrics.csv`. Đã rà cả sáu tệp, xác nhận tên chính thức thống nhất, không còn tên cũ và các tham chiếu RQ khớp từng kịch bản. Thay đổi chỉ gồm sáu tệp Markdown. Không sửa mã hoặc chạy lại mô phỏng, phân tích hay vẽ hình.
+
+**Bước tiếp theo.** Nhóm phân người theo thế mạnh, điều chỉnh thời lượng và tập trả lời câu phản biện trong từng phần. Chuẩn bị thêm ba hình minh họa lý thuyết ở mục 8, kiểm chứng nguồn trích dẫn và đối chiếu số liệu trong bản thảo. Giữ bản sao dữ liệu gốc trên máy để tra cứu từng luồng hoặc kiểm tra lại RT từ từng khoảng 100 ms khi cần.
 
 ### Chạy thực nghiệm chính
 
