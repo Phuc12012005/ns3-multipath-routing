@@ -422,6 +422,8 @@ Khi viết phần IV, chọn hình và số liệu trả lời RQ1–RQ3, ghi đ
 
 **Rà soát tài liệu.** Đã so sánh năm tệp Markdown với `c3c1715` trên `origin/main`. Các số liệu chính bổ sung cho slide 9–12 khớp các bảng CSV có sẵn. Đã sửa ghi chú slide 7 để làm rõ cách dùng ba cấu hình trùng điều kiện trong từng kịch bản và tránh tính chúng thành ba mẫu độc lập. Đã rút gọn ghi chú báo cáo, phân biệt tiêu đề đã lưu với nội dung còn chờ đối chiếu. Lần này chỉ chỉnh Markdown, chưa kiểm tra lại bản Word.
 
+**Đồng bộ hướng dẫn báo cáo tiếng Anh và thuyết trình.** Đã đẩy năm tệp Markdown trong [commit 4439f78](https://github.com/Phuc12012005/ns3-multipath-routing/commit/4439f78d167cb562871f3fbdc7d26d3cd2e4a03c) lên `origin/main`. Đã xác nhận mã commit trên GitHub trùng với bản cục bộ sau khi đẩy. Kiểm tra khoảng trắng không báo lỗi. Giữ nguyên mã nguồn và dữ liệu.
+
 **Bước tiếp theo.** Nhóm phân người theo thế mạnh, điều chỉnh thời lượng và tập trả lời câu phản biện trong từng phần. Chuẩn bị thêm ba hình minh họa lý thuyết ở mục 8, kiểm chứng nguồn trích dẫn và đối chiếu số liệu trong bản thảo. Giữ bản sao dữ liệu gốc trên máy để tra cứu từng luồng hoặc kiểm tra lại RT từ từng khoảng 100 ms khi cần.
 
 ### Chạy thực nghiệm chính
